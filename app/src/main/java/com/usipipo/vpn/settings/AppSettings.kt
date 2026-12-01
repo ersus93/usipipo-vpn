@@ -63,6 +63,21 @@ class AppSettings(private val prefs: SharedPreferences) {
         get() = prefs.getString(KEY_EXCLUDED_APPS, DEFAULT_EXCLUDED_APPS).orEmpty()
         set(value) = prefs.edit().putString(KEY_EXCLUDED_APPS, value).apply()
 
+    /** Túnel dividido: `all_except` (todo por la VPN menos los destinos) o `only` (solo ellos). */
+    var routesMode: String
+        get() = prefs.getString(KEY_ROUTES_MODE, DEFAULT_ROUTES_MODE) ?: DEFAULT_ROUTES_MODE
+        set(value) = prefs.edit().putString(KEY_ROUTES_MODE, value).apply()
+
+    /** Destinos del túnel dividido (dominios, IPv4 o CIDR), en texto separado por comas. Lista global. */
+    var routesEntries: String
+        get() = prefs.getString(KEY_ROUTES_ENTRIES, DEFAULT_ROUTES_ENTRIES).orEmpty()
+        set(value) = prefs.edit().putString(KEY_ROUTES_ENTRIES, value).apply()
+
+    /** Bloqueo de anuncios por DNS: `off`, `adguard` o `adguard_family`. */
+    var adBlockPreset: String
+        get() = prefs.getString(KEY_AD_BLOCK_PRESET, DEFAULT_AD_BLOCK_PRESET) ?: DEFAULT_AD_BLOCK_PRESET
+        set(value) = prefs.edit().putString(KEY_AD_BLOCK_PRESET, value).apply()
+
     /**
      * Interruptor general de avisos propios. No afecta a la notificación del
      * servicio en primer plano del túnel, que Android exige mientras esté activo.
@@ -121,6 +136,9 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val KEY_PALETTE: String = "palette"
         const val KEY_BIOMETRIC_ENABLED: String = "biometric_enabled"
         const val KEY_EXCLUDED_APPS: String = "excluded_apps"
+        const val KEY_ROUTES_MODE: String = "routes_mode"
+        const val KEY_ROUTES_ENTRIES: String = "routes_entries"
+        const val KEY_AD_BLOCK_PRESET: String = "ad_block_preset"
         const val KEY_NOTIFICATIONS_ENABLED: String = "notifications_enabled"
         const val KEY_NOTIFICATION_TRAFFIC: String = "notification_traffic"
         const val KEY_NOTIFICATION_DISCONNECT: String = "notification_disconnect"
@@ -141,6 +159,9 @@ class AppSettings(private val prefs: SharedPreferences) {
         private const val DEFAULT_PALETTE = "azul_noche"
         private const val DEFAULT_BIOMETRIC_ENABLED = false
         private const val DEFAULT_EXCLUDED_APPS = ""
+        private const val DEFAULT_ROUTES_MODE = "all_except"
+        private const val DEFAULT_ROUTES_ENTRIES = ""
+        private const val DEFAULT_AD_BLOCK_PRESET = "off"
         private const val DEFAULT_NOTIFICATIONS_ENABLED = true
         private const val DEFAULT_NOTIFICATION_TRAFFIC = true
         private const val DEFAULT_NOTIFICATION_DISCONNECT = true
