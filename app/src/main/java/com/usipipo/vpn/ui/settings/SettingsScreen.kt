@@ -32,6 +32,8 @@ fun SettingsScreen(
     val sections = listOf(
         Section(SettingsRoute.Appearance, R.drawable.ic_settings_appearance, R.string.settings_appearance),
         Section(SettingsRoute.Security, R.drawable.ic_shield_check, R.string.settings_security),
+        Section(SettingsRoute.Routes, R.drawable.ic_settings_routes, R.string.settings_routes),
+        Section(SettingsRoute.AdBlock, R.drawable.ic_settings_adblock, R.string.settings_ad_block),
         Section(SettingsRoute.HomeScreen, R.drawable.ic_settings_widget, R.string.settings_home_screen),
         Section(SettingsRoute.TrafficBubble, R.drawable.ic_settings_bubble, R.string.settings_traffic_bubble),
         Section(SettingsRoute.Notifications, R.drawable.ic_settings_notifications, R.string.settings_notifications),

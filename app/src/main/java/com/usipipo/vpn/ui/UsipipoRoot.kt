@@ -57,6 +57,8 @@ import com.usipipo.vpn.ui.settings.homescreen.HomeScreenSettingsViewModel
 import com.usipipo.vpn.ui.settings.storage.StorageRoute
 import com.usipipo.vpn.ui.settings.storage.StorageSizes
 import com.usipipo.vpn.ui.settings.storage.StorageViewModel
+import com.usipipo.vpn.ui.settings.adblock.AdBlockRoute
+import com.usipipo.vpn.ui.settings.adblock.AdBlockViewModel
 import com.usipipo.vpn.ui.settings.appearance.AppearanceRoute
 import com.usipipo.vpn.ui.settings.appearance.AppearanceViewModel
 import com.usipipo.vpn.ui.settings.backup.BackupRoute
@@ -65,6 +67,8 @@ import com.usipipo.vpn.ui.settings.bubble.TrafficBubbleRoute
 import com.usipipo.vpn.ui.settings.bubble.TrafficBubbleViewModel
 import com.usipipo.vpn.ui.settings.notifications.NotificationsRoute
 import com.usipipo.vpn.ui.settings.notifications.NotificationsViewModel
+import com.usipipo.vpn.ui.settings.routes.RoutesRoute
+import com.usipipo.vpn.ui.settings.routes.RoutesViewModel
 import com.usipipo.vpn.ui.settings.security.SecurityRoute
 import com.usipipo.vpn.ui.settings.security.SecurityViewModel
 import com.usipipo.vpn.ui.details.CountryPingViewModel
@@ -209,6 +213,8 @@ fun UsipipoRoot(
                                 onSectionClick = { clicked ->
                                     if (clicked == SettingsRoute.Appearance ||
                                         clicked == SettingsRoute.Security ||
+                                        clicked == SettingsRoute.Routes ||
+                                        clicked == SettingsRoute.AdBlock ||
                                         clicked == SettingsRoute.Notifications ||
                                         clicked == SettingsRoute.TrafficBubble ||
                                         clicked == SettingsRoute.Backup ||
@@ -227,6 +233,16 @@ fun UsipipoRoot(
                         } else if (route == SettingsRoute.Security) {
                             SecurityRoute(
                                 viewModel = securityViewModel(container),
+                                onBack = { settingsRoute = null },
+                            )
+                        } else if (route == SettingsRoute.Routes) {
+                            RoutesRoute(
+                                viewModel = routesViewModel(container),
+                                onBack = { settingsRoute = null },
+                            )
+                        } else if (route == SettingsRoute.AdBlock) {
+                            AdBlockRoute(
+                                viewModel = adBlockViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
                         } else if (route == SettingsRoute.Notifications) {
@@ -320,6 +336,20 @@ private fun openRelease(context: Context, url: String) {
 private fun statsViewModel(container: AppContainer): StatsViewModel = viewModel(
     factory = viewModelFactory {
         initializer { StatsViewModel(container.configStore, container.tunnelManager) }
+    },
+)
+
+@Composable
+private fun routesViewModel(container: AppContainer): RoutesViewModel = viewModel(
+    factory = viewModelFactory {
+        initializer { RoutesViewModel(container.appSettings) }
+    },
+)
+
+@Composable
+private fun adBlockViewModel(container: AppContainer): AdBlockViewModel = viewModel(
+    factory = viewModelFactory {
+        initializer { AdBlockViewModel(container.appSettings) }
     },
 )
 

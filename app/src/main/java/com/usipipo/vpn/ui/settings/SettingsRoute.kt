@@ -4,6 +4,8 @@ package com.usipipo.vpn.ui.settings
 enum class SettingsRoute {
     Appearance,
     Security,
+    Routes,
+    AdBlock,
     HomeScreen,
     TrafficBubble,
     Notifications,
