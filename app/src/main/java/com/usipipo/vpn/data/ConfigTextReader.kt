@@ -1,16 +1,18 @@
 package com.usipipo.vpn.data
 
+import com.usipipo.vpn.diagnostics.AppLog
 import com.usipipo.vpn.settings.AppSettings
+import java.net.Inet4Address
+import java.net.InetAddress
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Lee un `.conf` guardado y lo deja listo para el túnel.
  *
- * Es el único punto donde se inyectan las configuraciones antes de pasar al túnel:
- * 1. DNS de bloqueo de anuncios (AdBlockConfig)
- * 2. Rutas de túnel dividido (RoutesConfig)
- * 3. Apps excluidas (ExcludedAppsConfig)
- *
- * El `.conf` guardado en disco nunca se modifica: se prepara una copia en memoria.
+ * Es el único punto donde se inyectan los ajustes globales (bloqueo de anuncios, rutas
+ * y apps excluidas): los sitios que leen el `.conf` antes de pasarlo al túnel usan este
+ * lector en lugar de `ConfigStore`.
  */
 class ConfigTextReader(
     private val store: ConfigStore,
@@ -20,27 +22,18 @@ class ConfigTextReader(
      * consultar: en ese caso no se poda nada de la lista guardada.
      */
     private val installedPackages: (() -> Set<String>?)? = null,
+    /** Direcciones IPv4 de un dominio de las rutas. Bloqueante: se llama fuera del hilo principal. */
+    private val resolveHost: (String) -> List<String> = ::resolveSystem,
 ) {
 
-    private val adBlockConfig = AdBlockConfig(appSettings)
-    private val routesConfig = RoutesConfig(appSettings)
-
     /**
-     * Texto del `.conf` con todas las configuraciones inyectadas.
+     * Texto del `.conf` con los ajustes globales inyectados.
      *
-     * Devuelve `null` si el `.conf` no existe.
-     * Orden de aplicación: DNS → Rutas → Apps excluidas.
+     * Devuelve `null` si el `.conf` no existe. Los paquetes de la lista que ya no
+     * estén instalados se quitan de la lista guardada, para no dejar basura.
      */
     suspend fun readForTunnel(configId: String): String? {
-        var text = store.readText(configId) ?: return null
-
-        // 1. Aplicar DNS de bloqueo de anuncios (si está activo)
-        text = adBlockConfig.inject(text)
-
-        // 2. Aplicar rutas de túnel dividido (puede leer el DNS ya definitivo)
-        text = routesConfig.inject(text, adBlockConfig.dnsToInject)
-
-        // 3. Aplicar apps excluidas
+        val text = store.readText(configId) ?: return null
         var excluidas = ExcludedAppsConfig.decode(appSettings.excludedApps)
         installedPackages?.invoke()?.let { instalados ->
             val vivas = ExcludedAppsConfig.keepInstalled(excluidas, instalados)
@@ -49,8 +42,21 @@ class ConfigTextReader(
                 excluidas = vivas
             }
         }
-        text = ExcludedAppsConfig.inject(text, excluidas)
 
-        return text
+        // Primero el DNS y luego las rutas: en modo "solo" las rutas leen el DNS ya definitivo.
+        val conAnuncios = AdBlockConfig.inject(text, AdBlockPreset.fromKey(appSettings.adBlockPreset))
+        val conRutas = withContext(Dispatchers.IO) {
+            RoutesConfig.inject(
+                configText = conAnuncios,
+                mode = RoutesConfig.Mode.fromKey(appSettings.routesMode),
+                entries = RoutesConfig.decode(appSettings.routesEntries),
+                resolve = resolveHost,
+                onSkipped = { AppLog.w("Rutas", "$it destino(s) sin resolver omitidos") },
+            )
+        }
+        return ExcludedAppsConfig.inject(conRutas, excluidas)
     }
 }
+
+private fun resolveSystem(host: String): List<String> =
+    InetAddress.getAllByName(host).filterIsInstance<Inet4Address>().mapNotNull { it.hostAddress }

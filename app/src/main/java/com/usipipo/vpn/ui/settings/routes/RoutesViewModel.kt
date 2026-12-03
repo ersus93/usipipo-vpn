@@ -1,49 +1,51 @@
 package com.usipipo.vpn.ui.settings.routes
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.usipipo.vpn.data.RoutesConfig
 import com.usipipo.vpn.settings.AppSettings
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 
-/**
- * ViewModel para la pantalla de túnel dividido por rutas.
- * Gestiona el modo (todo excepto / solo elegidas) y las entradas de ruta.
- */
+/** Estado de la subpantalla de Rutas. */
+data class RoutesUiState(
+    val mode: RoutesConfig.Mode,
+    val entries: List<String>,
+)
+
+/** Rutas: modo y lista global de destinos del túnel dividido. */
 class RoutesViewModel(private val appSettings: AppSettings) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(UiState())
-    val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+    /** Estado actual; se mantiene vivo con los cambios del almacén. */
+    val uiState: StateFlow<RoutesUiState> = appSettings.changedKeys
+        .map { readState() }
+        .onStart { emit(readState()) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = readState(),
+        )
 
-    data class UiState(
-        val mode: String = AppSettings.DEFAULT_ROUTES_MODE,
-        val entries: String = "",
-        val entriesCount: Int = 0,
+    fun setMode(mode: RoutesConfig.Mode) {
+        appSettings.routesMode = mode.key
+    }
+
+    /** Añade un destino. Devuelve `false` si no es un dominio, IPv4 o CIDR válido. */
+    fun add(entry: String): Boolean {
+        if (!RoutesConfig.isValid(entry)) return false
+        appSettings.routesEntries = RoutesConfig.encode(readState().entries + entry)
+        return true
+    }
+
+    fun remove(entry: String) {
+        appSettings.routesEntries = RoutesConfig.encode(readState().entries - entry)
+    }
+
+    private fun readState(): RoutesUiState = RoutesUiState(
+        mode = RoutesConfig.Mode.fromKey(appSettings.routesMode),
+        entries = RoutesConfig.decode(appSettings.routesEntries),
     )
-
-    init {
-        loadState()
-    }
-
-    private fun loadState() {
-        val entries = appSettings.routesEntries
-        _uiState.value = UiState(
-            mode = appSettings.routesMode,
-            entries = entries,
-            entriesCount = entries.split(',').count { it.trim().isNotEmpty() },
-        )
-    }
-
-    fun setMode(mode: String) {
-        appSettings.routesMode = mode
-        _uiState.value = _uiState.value.copy(mode = mode)
-    }
-
-    fun setEntries(entries: String) {
-        appSettings.routesEntries = entries
-        _uiState.value = _uiState.value.copy(
-            entries = entries,
-            entriesCount = entries.split(',').count { it.trim().isNotEmpty() },
-        )
-    }
 }

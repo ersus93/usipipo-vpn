@@ -217,24 +217,25 @@
 
     <!-- Túnel dividido por rutas -->
     <string name="settings_routes">Rutas</string>
-    <string name="routes_title">Túnel dividido por rutas</string>
-    <string name="routes_mode_todo">Todo por VPN excepto</string>
-    <string name="routes_mode_solo">Solo rutas elegidas</string>
-    <string name="routes_entries_hint">Dominios, IPs o CIDR separados por coma</string>
-    <string name="routes_entries_example">Ej: google.com, 8.8.8.8, 10.0.0.0/8</string>
-    <string name="routes_summary_todo">Todo excepto %1$d destinos</string>
-    <string name="routes_summary_solo">Solo %1$d destinos</string>
-    <string name="routes_summary_empty">Sin configurar</string>
+    <string name="routes_title">Rutas</string>
+    <string name="routes_mode">Modo</string>
+    <string name="routes_mode_all_except">Todo por la VPN, excepto</string>
+    <string name="routes_mode_only">Solo esto por la VPN</string>
+    <string name="routes_explanation">Elige qué destinos pasan por la VPN. Se aplica a todos los perfiles al conectar. Admite dominios, IPv4 y bloques CIDR; si un dominio no se puede resolver se omite y la conexión sigue.</string>
+    <string name="routes_destinations">Destinos</string>
+    <string name="routes_hint">Dominio, IP o bloque (10.0.0.0/8)</string>
+    <string name="routes_add">Añadir</string>
+    <string name="routes_invalid">Escribe un dominio, una IP o un bloque CIDR válido.</string>
+    <string name="routes_empty">Sin destinos.</string>
+    <string name="routes_remove">Quitar destino</string>
 
     <!-- Bloqueo de anuncios por DNS -->
     <string name="settings_adblock">Bloqueo de anuncios</string>
-    <string name="adblock_title">Bloqueo de anuncios por DNS</string>
-    <string name="adblock_desactivado">Desactivado</string>
-    <string name="adblock_adguard">AdGuard</string>
-    <string name="adblock_adguard_familia">AdGuard familia</string>
-    <string name="adblock_summary_desactivado">Sin bloqueo</string>
-    <string name="adblock_summary_adguard">AdGuard (94.140.14.14)</string>
-    <string name="adblock_summary_familia">AdGuard familia (94.140.14.15)</string>
+    <string name="adblock_title">Bloqueo de anuncios</string>
+    <string name="adblock_off">Desactivado</string>
+    <string name="adblock_adguard">AdGuard: anuncios y rastreadores</string>
+    <string name="adblock_adguard_family">AdGuard familia: además, contenido adulto</string>
+    <string name="adblock_explanation">Con la VPN activa, las consultas DNS de todos los perfiles pasan por un resolutor que filtra anuncios. Se aplica al volver a conectar y no frena los anuncios que una app sirve desde su propio dominio.</string>
 
     <!-- Diagnóstico y ajustes avanzados -->
     <string name="diag_title">Diagnóstico y ajustes avanzados</string>

@@ -120,7 +120,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(KEY_UPDATE_AUTO_CHECK, DEFAULT_UPDATE_AUTO_CHECK)
         set(value) = prefs.edit().putBoolean(KEY_UPDATE_AUTO_CHECK, value).apply()
 
-    /** Modo de túnel dividido: "todo_por_vpn" o "solo_rutas_elegidas". */
+    /** Modo de túnel dividido: "all_except" o "only". */
     var routesMode: String
         get() = prefs.getString(KEY_ROUTES_MODE, DEFAULT_ROUTES_MODE) ?: DEFAULT_ROUTES_MODE
         set(value) = prefs.edit().putString(KEY_ROUTES_MODE, value).apply()
@@ -130,10 +130,10 @@ class AppSettings(private val prefs: SharedPreferences) {
         get() = prefs.getString(KEY_ROUTES_ENTRIES, DEFAULT_ROUTES_ENTRIES).orEmpty()
         set(value) = prefs.edit().putString(KEY_ROUTES_ENTRIES, value).apply()
 
-    /** Configuración de bloqueo de anuncios por DNS. */
+    /** Configuración de bloqueo de anuncios por DNS: "off", "adguard" o "adguard_family". */
     var adBlockPreset: String
-        get() = prefs.getString(KEY_ADBLOCK_PRESET, DEFAULT_ADBLOCK_PRESET) ?: DEFAULT_ADBLOCK_PRESET
-        set(value) = prefs.edit().putString(KEY_ADBLOCK_PRESET, value).apply()
+        get() = prefs.getString(KEY_AD_BLOCK_PRESET, DEFAULT_AD_BLOCK_PRESET) ?: DEFAULT_AD_BLOCK_PRESET
+        set(value) = prefs.edit().putString(KEY_AD_BLOCK_PRESET, value).apply()
 
     companion object {
         const val KEY_THEME_MODE: String = "theme_mode"
@@ -153,7 +153,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val KEY_UPDATE_AUTO_CHECK: String = "update_auto_check"
         const val KEY_ROUTES_MODE: String = "routes_mode"
         const val KEY_ROUTES_ENTRIES: String = "routes_entries"
-        const val KEY_ADBLOCK_PRESET: String = "adblock_preset"
+        const val KEY_AD_BLOCK_PRESET: String = "ad_block_preset"
 
         /**
          * Visible fuera de la clase porque [com.usipipo.vpn.AppContainer] borra este
@@ -184,13 +184,13 @@ class AppSettings(private val prefs: SharedPreferences) {
         private const val DEFAULT_UPDATE_AUTO_CHECK = true
 
         /** Modo seguro: todo el tráfico por VPN salvo excepciones explícitas. */
-        const val DEFAULT_ROUTES_MODE = "todo_por_vpn"
+        private const val DEFAULT_ROUTES_MODE = "all_except"
 
         /** Sin entradas de ruta definidas por defecto. */
-        const val DEFAULT_ROUTES_ENTRIES = ""
+        private const val DEFAULT_ROUTES_ENTRIES = ""
 
         /** Bloqueo de anuncios desactivado por defecto. */
-        const val DEFAULT_ADBLOCK_PRESET = "desactivado"
+        private const val DEFAULT_AD_BLOCK_PRESET = "off"
 
         fun create(context: Context): AppSettings =
             AppSettings(context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE))
