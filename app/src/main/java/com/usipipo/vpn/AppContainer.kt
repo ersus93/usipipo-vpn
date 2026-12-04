@@ -169,7 +169,7 @@ class AppContainer(context: Context) {
      * Es el único punto donde se prepara el texto antes de conectarlo.
      */
     val configTextReader: ConfigTextReader by lazy {
-        ConfigTextReader(configStore, appSettings) { installedPackages(appContext) }
+        ConfigTextReader(configStore, appSettings, installedPackages = { installedPackages(appContext) })
     }
 
     private val _updateStatus = MutableStateFlow<UpdateStatus>(UpdateStatus.UpToDate)

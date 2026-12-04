@@ -1,34 +1,35 @@
 package com.usipipo.vpn.ui.settings.adblock
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.usipipo.vpn.data.AdBlockPreset
 import com.usipipo.vpn.settings.AppSettings
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 
-/**
- * ViewModel para la pantalla de bloqueo de anuncios por DNS.
- * Gestiona el preset seleccionado (desactivado, AdGuard, AdGuard familia).
- */
+/** Estado de la subpantalla de Bloqueo de anuncios. */
+data class AdBlockUiState(val preset: AdBlockPreset)
+
+/** Bloqueo de anuncios: ajuste de DNS elegido para todos los perfiles. */
 class AdBlockViewModel(private val appSettings: AppSettings) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(UiState())
-    val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+    /** Estado actual; se mantiene vivo con los cambios del almacén. */
+    val uiState: StateFlow<AdBlockUiState> = appSettings.changedKeys
+        .map { readState() }
+        .onStart { emit(readState()) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = readState(),
+        )
 
-    data class UiState(
-        val preset: String = AppSettings.DEFAULT_ADBLOCK_PRESET,
-    )
-
-    init {
-        loadState()
+    fun select(preset: AdBlockPreset) {
+        appSettings.adBlockPreset = preset.key
     }
 
-    private fun loadState() {
-        _uiState.value = UiState(preset = appSettings.adBlockPreset)
-    }
-
-    fun setPreset(preset: String) {
-        appSettings.adBlockPreset = preset
-        _uiState.value = _uiState.value.copy(preset = preset)
-    }
+    private fun readState(): AdBlockUiState =
+        AdBlockUiState(AdBlockPreset.fromKey(appSettings.adBlockPreset))
 }

@@ -1,5 +1,7 @@
 package com.usipipo.vpn.ui.settings
 
+import com.usipipo.vpn.data.AdBlockPreset
+import com.usipipo.vpn.data.RoutesConfig
 import com.usipipo.vpn.settings.AppSettings
 import com.usipipo.vpn.settings.PaletteVariant
 import com.usipipo.vpn.settings.ThemeMode
@@ -35,18 +37,20 @@ class SettingsViewModel(
     }
 
     private fun rutasResumen(): String {
-        val entries = appSettings.routesEntries.split(',').count { it.trim().isNotEmpty() }
-        return when (appSettings.routesMode) {
-            "todo_por_vpn" -> if (entries > 0) "Todo excepto $entries" else "Todo por VPN"
-            "solo_rutas_elegidas" -> if (entries > 0) "Solo $entries destinos" else "Sin rutas"
-            else -> "Sin configurar"
+        val destinos = RoutesConfig.decode(appSettings.routesEntries).size
+        val modo = RoutesConfig.Mode.fromKey(appSettings.routesMode)
+        return when {
+            // Sin destinos, ambos modos dejan todo el tráfico por la VPN.
+            destinos == 0 -> "Todo por la VPN"
+            modo == RoutesConfig.Mode.Only -> "Solo $destinos"
+            else -> "$destinos excepciones"
         }
     }
 
-    private fun adBlockResumen(): String = when (appSettings.adBlockPreset) {
-        "adguard" -> "AdGuard"
-        "adguard_familia" -> "AdGuard familia"
-        else -> "Desactivado"
+    private fun adBlockResumen(): String = when (AdBlockPreset.fromKey(appSettings.adBlockPreset)) {
+        AdBlockPreset.Off -> "Desactivado"
+        AdBlockPreset.AdGuard -> "AdGuard"
+        AdBlockPreset.AdGuardFamily -> "AdGuard familia"
     }
 
     private fun themeLabel(): String = ThemeMode.fromKey(appSettings.themeMode).label()

@@ -1,17 +1,20 @@
 package com.usipipo.vpn.ui.settings.adblock
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+/** Enruta la subpantalla de Bloqueo de anuncios con su ViewModel. */
 @Composable
 fun AdBlockRoute(
     viewModel: AdBlockViewModel,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
     AdBlockScreen(
-        viewModel = viewModel,
+        preset = state.preset,
+        onSelect = viewModel::select,
         onBack = onBack,
-        modifier = modifier,
     )
 }

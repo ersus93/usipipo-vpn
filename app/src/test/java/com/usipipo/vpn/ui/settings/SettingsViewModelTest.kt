@@ -36,4 +36,40 @@ class SettingsViewModelTest {
         assertFalse(resumen.contains("MB"))
         assertTrue(resumen.startsWith("Tema:"))
     }
+
+    @Test
+    fun `rutas sin destinos resume todo por la VPN`() {
+        settings.routesMode = "all_except"
+        settings.routesEntries = ""
+
+        assertEquals("Todo por la VPN", SettingsViewModel(settings).summary(SettingsRoute.Routes))
+    }
+
+    @Test
+    fun `rutas en modo excepto cuenta las excepciones`() {
+        settings.routesMode = "all_except"
+        settings.routesEntries = "a.com,10.0.0.0/8"
+
+        assertEquals("2 excepciones", SettingsViewModel(settings).summary(SettingsRoute.Routes))
+    }
+
+    @Test
+    fun `rutas en modo solo resume los destinos`() {
+        settings.routesMode = "only"
+        settings.routesEntries = "a.com"
+
+        assertEquals("Solo 1", SettingsViewModel(settings).summary(SettingsRoute.Routes))
+    }
+
+    @Test
+    fun `bloqueo de anuncios desactivado por defecto`() {
+        assertEquals("Desactivado", SettingsViewModel(settings).summary(SettingsRoute.AdBlock))
+    }
+
+    @Test
+    fun `bloqueo de anuncios resume el preset elegido`() {
+        settings.adBlockPreset = "adguard_family"
+
+        assertEquals("AdGuard familia", SettingsViewModel(settings).summary(SettingsRoute.AdBlock))
+    }
 }

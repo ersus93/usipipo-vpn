@@ -1,61 +1,37 @@
 package com.usipipo.vpn.data
 
-import com.usipipo.vpn.settings.AppSettings
-
 /**
- * Configuración de bloqueo de anuncios por DNS.
- * Presets: "desactivado", "adguard", "adguard_familia".
- * Se aplica al leer el perfil para el túnel, sin modificar el .conf guardado.
+ * Prepara el texto de un `.conf` justo antes de pasarlo al túnel: sustituye el `DNS` de
+ * su `[Interface]` por el del bloqueador elegido.
+ *
+ * El `.conf` guardado en disco no se modifica nunca: esto solo altera la copia que se
+ * lee. Con el bloqueo desactivado, o si el `.conf` no tiene `[Interface]`, el texto se
+ * devuelve tal cual.
  */
-class AdBlockConfig(private val appSettings: AppSettings) {
+object AdBlockConfig {
 
-    enum class Preset(val key: String, val dns: String?) {
-        DESACTIVADO("desactivado", null),
-        ADGUARD("adguard", "94.140.14.14"),
-        ADGUARD_FAMILIA("adguard_familia", "94.140.14.15");
+    fun inject(configText: String, preset: AdBlockPreset): String {
+        if (preset == AdBlockPreset.Off) return configText
+        if (!INTERFACE.containsMatchIn(configText)) return configText
 
-        companion object {
-            fun fromKey(key: String): Preset = entries.firstOrNull { it.key == key } ?: DESACTIVADO
+        val linea = "DNS = ${preset.servers.joinToString(", ")}"
+        if (!DNS_LINE.containsMatchIn(configText)) {
+            // Sin línea previa: se cuela justo debajo de la cabecera [Interface].
+            return INTERFACE.replace(configText) { "${it.value}\n$linea" }
+        }
+
+        // La primera línea lleva el valor nuevo; las demás se quitan para que quede una.
+        var primera = true
+        return DNS_LINE.replace(configText) {
+            if (primera) {
+                primera = false
+                linea + it.groupValues[1]
+            } else {
+                ""
+            }
         }
     }
 
-    /** DNS a inyectar según el preset configurado, o null si está desactivado. */
-    val dnsToInject: String?
-        get() = Preset.fromKey(appSettings.adBlockPreset).dns
-
-    /**
-     * Aplica el DNS de bloqueo al texto del .conf.
-     * Reemplaza o añade la línea DNS en la sección [Interface].
-     */
-    fun inject(configText: String): String {
-        val dns = dnsToInject ?: return configText
-
-        val lines = configText.lines().toMutableList()
-        var inInterface = false
-        var dnsReplaced = false
-
-        for (i in lines.indices) {
-            val line = lines[i].trim()
-            when {
-                line.equals("[Interface]", ignoreCase = true) -> inInterface = true
-                line.startsWith("[") && line.endsWith("]") -> inInterface = false
-                inInterface && line.startsWith("DNS", ignoreCase = true) -> {
-                    lines[i] = "DNS = $dns"
-                    dnsReplaced = true
-                }
-            }
-        }
-
-        // Si no había DNS, añadirlo después de [Interface]
-        if (!dnsReplaced) {
-            for (i in lines.indices) {
-                if (lines[i].trim().equals("[Interface]", ignoreCase = true)) {
-                    lines.add(i + 1, "DNS = $dns")
-                    break
-                }
-            }
-        }
-
-        return lines.joinToString("\n")
-    }
+    private val INTERFACE = Regex("(?im)^[ \\t]*\\[Interface\\][ \\t]*$")
+    private val DNS_LINE = Regex("(?im)^[ \\t]*DNS[ \\t]*=[^\\r\\n]*(\\r?\\n)?")
 }
