@@ -28,7 +28,7 @@ class SettingsViewModel(
         SettingsRoute.HomeScreen -> "—"
         SettingsRoute.TrafficBubble -> if (appSettings.bubbleEnabled) "Activada" else "Desactivada"
         SettingsRoute.Notifications -> if (appSettings.notificationsEnabled) "Activadas" else "Desactivadas"
-        SettingsRoute.Updates -> "Activada"
+        SettingsRoute.Updates -> if (appSettings.updateAutoCheck) "Activada" else "Desactivada"
         SettingsRoute.Routes -> rutasResumen()
         SettingsRoute.AdBlock -> adBlockResumen()
         SettingsRoute.Backup -> if (appSettings.backupLastAt > 0L) "Con copias" else "Sin copias"
