@@ -54,6 +54,7 @@ El botón «Pegar configuración» del mockup todavía no está implementado: ho
 | **Configuraciones** | «Mis perfiles» y «Favoritos», chip «Activo», renombrar, marcar favorito y deslizar para borrar. |
 | **Importar** | QR con escáner **offline** (ZXing, sin Google Play Services) o archivo `.conf` del dispositivo. La configuración se valida con el parser oficial de WireGuard antes de guardarse. |
 | **Detalles** | Descarga y subida con gráfica en vivo, tiempo de conexión, protocolo, endpoint, IPv6, país y **ping real dentro del túnel** cada 5 s. Botón de desconectar y lápiz para renombrar. |
+| **Ajustes** | Hub con subpantallas: apariencia, seguridad, notificaciones, burbuja de tráfico, pantalla de inicio, actualizaciones, **rutas (túnel dividido)**, **bloqueo de anuncios**, copia de seguridad cifrada y almacenamiento. |
 | **Diagnóstico** | Estado del dispositivo, registro propio con rotación, modo detallado, captura de cierres inesperados, envío del informe por correo y comprobación de actualizaciones. |
 | **Widget (2×2)** | Estado, botón de conectar/desconectar, nombre del perfil y bandera del país si está en caché. Layout vertical u horizontal según el ancho. |
 | **Mosaico de ajustes rápidos** | Conectar y desconectar desde el panel del sistema, con un icono por estado y, desde Android 10, subtítulo y descripción de estado. |
@@ -106,7 +107,7 @@ Decisiones que sostienen el proyecto:
 | Escáner QR | `zxing-android-embedded` 4.3.0 + `zxing-core` 3.5.3 (offline) |
 | Coroutines | kotlinx-coroutines 1.10.2 |
 | SDK | `minSdk` 26 · `targetSdk` 36 · `compileSdk` 37 · Java 17 |
-| Tests | JUnit 4.13.2 (219 pruebas JVM) |
+| Tests | JUnit 4.13.2 (555 pruebas JVM) |
 
 ## Requisitos
 
@@ -118,7 +119,7 @@ Decisiones que sostienen el proyecto:
 ## Compilar y probar
 
 ```bash
-./gradlew testDebugUnitTest   # 219 pruebas unitarias en la JVM
+./gradlew testDebugUnitTest   # 555 pruebas unitarias en la JVM
 ./gradlew assembleDebug        # APK de depuración
 ./gradlew assembleRelease      # APK de release (sin firmar si no hay variables de firma)
 ```
@@ -127,8 +128,9 @@ La CI ejecuta además una build de release **sin firmar** para validar que R8 no
 
 ## Releases
 
-- **Última versión:** [v0.5.0](https://github.com/usipipo/usipipo-vpn/releases/tag/v0.5.0) — widget de
-  pantalla de inicio y mosaico de ajustes rápidos.
+- **Última versión:** [v0.8.0](https://github.com/usipipo/usipipo-vpn/releases/tag/v0.8.0) — Ajustes
+  completo con seguridad, notificaciones, burbuja de tráfico, copia de seguridad cifrada,
+  almacenamiento, túnel dividido por rutas y bloqueo de anuncios por DNS.
 - **La versión nunca se escribe a mano**: `scripts/next-version.sh` la deriva de las etiquetas y de
   los commits convencionales. Las reglas están en la cabecera del script y las prueba
   `scripts/next-version.test.sh`.

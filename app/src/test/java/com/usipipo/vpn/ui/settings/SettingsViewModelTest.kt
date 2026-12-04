@@ -38,6 +38,13 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `actualizaciones resume la comprobacion automatica`() {
+        settings.updateAutoCheck = false
+
+        assertEquals("Desactivada", SettingsViewModel(settings).summary(SettingsRoute.Updates))
+    }
+
+    @Test
     fun `rutas sin destinos resume todo por la VPN`() {
         settings.routesMode = "all_except"
         settings.routesEntries = ""

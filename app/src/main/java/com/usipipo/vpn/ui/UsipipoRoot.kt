@@ -56,6 +56,8 @@ import com.usipipo.vpn.ui.settings.homescreen.HomeScreenSettingsRoute
 import com.usipipo.vpn.ui.settings.homescreen.HomeScreenSettingsViewModel
 import com.usipipo.vpn.ui.settings.routes.RoutesRoute
 import com.usipipo.vpn.ui.settings.routes.RoutesViewModel
+import com.usipipo.vpn.ui.settings.updates.UpdatesRoute
+import com.usipipo.vpn.ui.settings.updates.UpdatesViewModel
 import com.usipipo.vpn.ui.settings.adblock.AdBlockRoute
 import com.usipipo.vpn.ui.settings.adblock.AdBlockViewModel
 import com.usipipo.vpn.ui.settings.storage.StorageRoute
@@ -218,6 +220,7 @@ fun UsipipoRoot(
                                         clicked == SettingsRoute.Backup ||
                                         clicked == SettingsRoute.Storage ||
                                         clicked == SettingsRoute.HomeScreen ||
+                                        clicked == SettingsRoute.Updates ||
                                         clicked == SettingsRoute.Routes ||
                                         clicked == SettingsRoute.AdBlock
                                     ) {
@@ -258,6 +261,11 @@ fun UsipipoRoot(
                         } else if (route == SettingsRoute.HomeScreen) {
                             HomeScreenSettingsRoute(
                                 viewModel = homeScreenSettingsViewModel(container),
+                                onBack = { settingsRoute = null },
+                            )
+                        } else if (route == SettingsRoute.Updates) {
+                            UpdatesRoute(
+                                viewModel = updatesViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
                         } else if (route == SettingsRoute.Routes) {
@@ -408,6 +416,24 @@ private fun homeScreenSettingsViewModel(container: AppContainer): HomeScreenSett
 private fun routesViewModel(container: AppContainer): RoutesViewModel = viewModel(
     factory = viewModelFactory {
         initializer { RoutesViewModel(container.appSettings) }
+    },
+)
+
+/**
+ * Actualizaciones: la comprobación entra por constructor para que el ViewModel no
+ * dependa de Android.
+ */
+@Composable
+private fun updatesViewModel(container: AppContainer): UpdatesViewModel = viewModel(
+    factory = viewModelFactory {
+        initializer {
+            UpdatesViewModel(
+                appSettings = container.appSettings,
+                stateStore = container.updateStateStore,
+                currentVersion = container.currentVersion,
+                checkForUpdates = { container.checkForUpdates(force = true) },
+            )
+        }
     },
 )
 
