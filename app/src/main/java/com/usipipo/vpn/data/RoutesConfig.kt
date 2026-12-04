@@ -14,6 +14,8 @@ import java.io.IOException
  * shortcut: los dominios se resuelven una sola vez al conectar; una CDN que cambie de IP
  * puede escapar de la regla hasta reconectar. El endpoint del servidor no se excluye
  * como en Windows: aquí WireGuard protege su socket y no puede entrar en su propio túnel.
+ * En modo "solo" solo entran al túnel los DNS del perfil que son IP; un DNS por nombre
+ * queda fuera y sus consultas salen sin túnel.
  */
 object RoutesConfig {
 
