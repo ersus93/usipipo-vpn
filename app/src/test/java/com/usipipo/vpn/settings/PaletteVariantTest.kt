@@ -12,6 +12,7 @@ class PaletteVariantTest {
         assertEquals("azul_noche", PaletteVariant.AzulNoche.key)
         assertEquals("verde_bosque", PaletteVariant.VerdeBosque.key)
         assertEquals("ambar", PaletteVariant.Ambar.key)
+        assertEquals("aqua", PaletteVariant.Aqua.key)
     }
 
     @Test
@@ -35,6 +36,8 @@ class PaletteVariantTest {
         assertEquals(0xFF5BD98A.toInt(), PaletteVariant.VerdeBosque.tokens(isDark = true).primary)
         assertEquals(0xFFC8861E.toInt(), PaletteVariant.Ambar.tokens(isDark = false).primary)
         assertEquals(0xFFF5C451.toInt(), PaletteVariant.Ambar.tokens(isDark = true).primary)
+        assertEquals(0xFF8AD6F2.toInt(), PaletteVariant.Aqua.tokens(isDark = false).primary)
+        assertEquals(0xFF45C8F0.toInt(), PaletteVariant.Aqua.tokens(isDark = true).primary)
     }
 
     @Test
@@ -77,6 +80,19 @@ class PaletteVariantTest {
         assertEquals(0xFFF5C451.toInt(), ambar.statusConnected)
         assertEquals(0xFF1A1000.toInt(), ambar.bottomBarContainer)
         assertEquals(0xFFF5C451.toInt(), ambar.bottomBarActive)
+
+        val aqua = PaletteVariant.Aqua.tokens(isDark = true)
+        assertEquals(0xFF45C8F0.toInt(), aqua.primary)
+        assertEquals(0xFF0B5C82.toInt(), aqua.primaryContainer)
+        assertEquals(0xFF6FDCF7.toInt(), aqua.statusIdle)
+        assertEquals(0xFF34D3C0.toInt(), aqua.statusConnected)
+        assertEquals(0xFF001A2E.toInt(), aqua.bottomBarContainer)
+        assertEquals(0xFF45C8F0.toInt(), aqua.bottomBarActive)
+        // En claro el activo se oscurece para mantener 4.5 sobre el contenedor #CCF2FD.
+        assertEquals(
+            0xFF0A6B90.toInt(),
+            PaletteVariant.Aqua.tokens(isDark = false).bottomBarActive,
+        )
     }
 
     @Test
@@ -109,7 +125,8 @@ class PaletteVariantTest {
 
     @Test
     fun `el modo oscuro no usa los tokens del modo claro`() {
-        listOf(PaletteVariant.AzulNoche, PaletteVariant.VerdeBosque, PaletteVariant.Ambar).forEach { paleta ->
+        listOf(PaletteVariant.AzulNoche, PaletteVariant.VerdeBosque, PaletteVariant.Ambar, PaletteVariant.Aqua)
+            .forEach { paleta ->
             assertNotEquals(paleta.tokens(isDark = false), paleta.tokens(isDark = true))
         }
     }

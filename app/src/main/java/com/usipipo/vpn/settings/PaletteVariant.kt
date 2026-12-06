@@ -9,6 +9,7 @@ enum class PaletteVariant(val key: String) {
     AzulNoche("azul_noche"),
     VerdeBosque("verde_bosque"),
     Ambar("ambar"),
+    Aqua("aqua"),
     ;
 
     companion object {
@@ -63,6 +64,7 @@ fun PaletteVariant.tokens(isDark: Boolean): PaletteTokens = when (this) {
     PaletteVariant.AzulNoche -> if (isDark) AzulNocheDark else AzulNocheLight
     PaletteVariant.VerdeBosque -> if (isDark) VerdeBosqueDark else VerdeBosqueLight
     PaletteVariant.Ambar -> if (isDark) AmbarDark else AmbarLight
+    PaletteVariant.Aqua -> if (isDark) AquaDark else AquaLight
 }
 
 // Los literales ARGB con el canal alfa a 1 no caben en un Int (Kotlin los infiere como
@@ -163,6 +165,48 @@ private val AmbarDark = PaletteTokens(
     bottomBarInactive = 0xFF6B87A0.toInt(), bottomBarActiveLabel = 0xFFE6F0FF.toInt(),
     bottomBarInactiveLabel = 0xFF6B87A0.toInt(),
     // La atmósfera oscura es la misma en las tres paletas (tabla del diseño).
+    calmTop = 0xFF04132D.toInt(), calmBottom = 0xFF0B2147.toInt(),
+    driftingTop = 0xFF06182E.toInt(), driftingBottom = 0xFF15403C.toInt(),
+    flowingTop = 0xFF071D33.toInt(), flowingBottom = 0xFF114C40.toInt(),
+    alertTop = 0xFF231620.toInt(), alertBottom = 0xFF32202B.toInt(),
+)
+
+// Aqua: azules agua del mockup (docs/design/design_palets_aqua.jpg). Los tonos claros
+// salen de la propia imagen: fondo #CCF2FD, tarjetas blancas y tinta #021C2B. El acento
+// del mockup (#3483E0) baja a #0A6B90 para mantener contraste sobre ese fondo cian.
+private val AquaLight = PaletteTokens(
+    primary = 0xFF8AD6F2.toInt(), onPrimary = 0xFF021C2B.toInt(), primaryContainer = 0xFFCCF2FD.toInt(),
+    background = 0xFFE3F6FD.toInt(), surface = 0xFFFFFFFF.toInt(), surfaceVariant = 0xFFCCF2FD.toInt(),
+    outline = 0xFFB9E7F8.toInt(), secondary = 0xFF2D6FBA.toInt(), error = 0xFFF4A3A3.toInt(),
+    statusIdle = 0xFF8AD6F2.toInt(), statusConnected = 0xFF16B3A6.toInt(), statusError = 0xFFF4A3A3.toInt(),
+    // El ping es igual en todas las paletas claras (tabla del diseño).
+    pingGood = 0xFF1B7F4B.toInt(), pingWarn = 0xFF8A5A00.toInt(), pingBad = 0xFFB3261E.toInt(),
+    pingUnknown = 0xFF4A6283.toInt(),
+    // El contenedor de la barra es el cian del mockup, más saturado que el de las otras
+    // paletas claras: el activo baja a #0A6B90 y el inactivo a #4A6283 para no perder
+    // el contraste de 4.5 que el resto de la app mantiene (PaletteContrastTest).
+    bottomBarContainer = 0xFFCCF2FD.toInt(), bottomBarActive = 0xFF0A6B90.toInt(),
+    bottomBarInactive = 0xFF4A6283.toInt(), bottomBarActiveLabel = 0xFF021C2B.toInt(),
+    bottomBarInactiveLabel = 0xFF5B6E8C.toInt(),
+    calmTop = 0xFFE3F6FD.toInt(), calmBottom = 0xFFB9E7F8.toInt(),
+    driftingTop = 0xFFDCF4FD.toInt(), driftingBottom = 0xFFA9E4F8.toInt(),
+    flowingTop = 0xFFD2F1FC.toInt(), flowingBottom = 0xFF7FD2FA.toInt(),
+    alertTop = 0xFFFDF6F7.toInt(), alertBottom = 0xFFF7DCE2.toInt(),
+)
+
+private val AquaDark = PaletteTokens(
+    primary = 0xFF45C8F0.toInt(), onPrimary = 0xFF04122B.toInt(), primaryContainer = 0xFF0B5C82.toInt(),
+    // El fondo oscuro es el mismo en las paletas oscuras (tabla del diseño): solo
+    // cambian el primario, el contenedor, los estados y la barra inferior.
+    background = 0xFF061631.toInt(), surface = 0xFF0E2447.toInt(), surfaceVariant = 0xFF12305A.toInt(),
+    outline = 0xFF244A7C.toInt(), secondary = 0xFF2DD4BF.toInt(), error = 0xFFF4A3A3.toInt(),
+    statusIdle = 0xFF6FDCF7.toInt(), statusConnected = 0xFF34D3C0.toInt(), statusError = 0xFFF4A3A3.toInt(),
+    // El ping es igual en todas las paletas oscuras (tabla del diseño).
+    pingGood = 0xFF5BD98A.toInt(), pingWarn = 0xFFF5C451.toInt(), pingBad = 0xFFF87171.toInt(),
+    pingUnknown = 0xFFB7C9E2.toInt(),
+    bottomBarContainer = 0xFF001A2E.toInt(), bottomBarActive = 0xFF45C8F0.toInt(),
+    bottomBarInactive = 0xFF6B87A0.toInt(), bottomBarActiveLabel = 0xFFE6F0FF.toInt(),
+    bottomBarInactiveLabel = 0xFF6B87A0.toInt(),
     calmTop = 0xFF04132D.toInt(), calmBottom = 0xFF0B2147.toInt(),
     driftingTop = 0xFF06182E.toInt(), driftingBottom = 0xFF15403C.toInt(),
     flowingTop = 0xFF071D33.toInt(), flowingBottom = 0xFF114C40.toInt(),

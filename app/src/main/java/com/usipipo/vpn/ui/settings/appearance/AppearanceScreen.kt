@@ -225,6 +225,12 @@ private fun TarjetaPaleta(palette: PaletteVariant, onChange: (PaletteVariant) ->
                 selected = palette == PaletteVariant.Ambar,
                 onClick = { onChange(PaletteVariant.Ambar) },
             )
+            OpcionPaleta(
+                label = stringResource(R.string.appearance_palette_aqua),
+                color = Color(PaletteVariant.Aqua.tokens(isDark = false).primary),
+                selected = palette == PaletteVariant.Aqua,
+                onClick = { onChange(PaletteVariant.Aqua) },
+            )
         }
     }
 }

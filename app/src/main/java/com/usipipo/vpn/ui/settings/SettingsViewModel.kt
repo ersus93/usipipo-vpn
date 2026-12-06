@@ -71,5 +71,6 @@ class SettingsViewModel(
         PaletteVariant.AzulNoche -> "Azul noche"
         PaletteVariant.VerdeBosque -> "Verde bosque"
         PaletteVariant.Ambar -> "Ámbar"
+        PaletteVariant.Aqua -> "Aqua"
     }
 }
