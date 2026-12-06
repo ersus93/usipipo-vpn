@@ -183,6 +183,14 @@ private fun colorScheme(tokens: PaletteTokens, darkTheme: Boolean): ColorScheme 
         background = Color(tokens.background),
         surface = Color(tokens.surface),
         surfaceVariant = Color(tokens.surfaceVariant),
+        // Sin estos tokens, AlertDialog, Switch y los menus usan los tonos morados/grises
+        // por defecto de Material, que no son de la paleta.
+        surfaceContainerLowest = Color(tokens.surface),
+        surfaceContainerLow = Color(tokens.surface),
+        surfaceContainer = Color(tokens.surfaceVariant),
+        surfaceContainerHigh = Color(tokens.surfaceVariant),
+        surfaceContainerHighest = Color(tokens.surfaceVariant),
+        secondaryContainer = Color(tokens.primaryContainer),
         outline = Color(tokens.outline),
         secondary = Color(tokens.secondary),
         error = Color(tokens.error),
