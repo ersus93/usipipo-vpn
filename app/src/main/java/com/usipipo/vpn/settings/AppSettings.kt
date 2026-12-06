@@ -30,12 +30,20 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** Flujo con la clave de cada preferencia modificada. */
     val changedKeys: Flow<String> = changes.asSharedFlow()
 
-    init {
-        prefs.registerOnSharedPreferenceChangeListener { _, key ->
-            if (key != null) {
-                changes.tryEmit(key)
-            }
+    /**
+     * SharedPreferences guarda sus listeners con referencia DEBIL. Una lambda anonima
+     * pasada directamente a `registerOnSharedPreferenceChangeListener` no la retiene
+     * nadie, el recolector la elimina y [changedKeys] deja de emitir: el tema y la paleta
+     * dejaban de aplicarse en vivo hasta reiniciar la app. Por eso vive en un campo.
+     */
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key != null) {
+            changes.tryEmit(key)
         }
+    }
+
+    init {
+        prefs.registerOnSharedPreferenceChangeListener(prefsListener)
     }
 
     /** Sistema / Claro / Oscuro. Por defecto sigue el sistema. */
