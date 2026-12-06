@@ -520,6 +520,7 @@ private fun homeViewModel(container: AppContainer): HomeViewModel = viewModel(
                 container.tunnelManager,
                 container.tunnelConnector,
                 container.configTextReader,
+                container.serverLocator,
             )
         }
     },

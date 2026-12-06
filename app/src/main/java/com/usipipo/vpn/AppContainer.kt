@@ -12,6 +12,7 @@ import com.usipipo.vpn.data.geo.GeoLocator
 import com.usipipo.vpn.data.geo.IpinfoLiteClient
 import com.usipipo.vpn.data.geo.IpwhoIsClient
 import com.usipipo.vpn.data.geo.PingRepository
+import com.usipipo.vpn.data.geo.ServerLocator
 import com.usipipo.vpn.data.installedPackages
 import com.usipipo.vpn.diagnostics.AppLog
 import com.usipipo.vpn.notifications.NotificationsManager
@@ -115,6 +116,9 @@ class AppContainer(context: Context) {
 
     /** Repositorio de ping nativo con fallback a isReachable. */
     val pingRepository: PingRepository by lazy { PingRepository() }
+
+    /** Posición del servidor conectado, solo para iluminar el mapa del Inicio. */
+    val serverLocator: ServerLocator by lazy { ServerLocator(configStore) }
 
     val updateStateStore: UpdateStateStore by lazy { PrefsUpdateStateStore.create(appContext) }
 
