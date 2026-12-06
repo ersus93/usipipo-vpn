@@ -32,7 +32,7 @@ class TrafficBubbleViewModel(
 
     init {
         viewModelScope.launch {
-            appSettings.changedKeys.collect { _uiState.value = readState() }
+            appSettings.observe { readState() }.collect { _uiState.value = it }
         }
     }
 

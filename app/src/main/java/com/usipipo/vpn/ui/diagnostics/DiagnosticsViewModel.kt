@@ -74,6 +74,9 @@ class DiagnosticsViewModel(
     fun setVerbose(enabled: Boolean) {
         settings.verbose = enabled
         AppLog.setVerbose(enabled)
+        // Estado al instante: refresh() lee el registro en IO y solo despues actualiza, asi
+        // que el interruptor se quedaba quieto hasta que terminaba esa lectura.
+        _ui.update { it.copy(verbose = enabled) }
         AppLog.i("Diagnostico", "Modo detallado ${if (enabled) "activado" else "desactivado"}")
         refresh()
     }

@@ -6,8 +6,6 @@ import com.usipipo.vpn.data.RoutesConfig
 import com.usipipo.vpn.settings.AppSettings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
 /** Estado de la subpantalla de Rutas. */
@@ -20,9 +18,7 @@ data class RoutesUiState(
 class RoutesViewModel(private val appSettings: AppSettings) : ViewModel() {
 
     /** Estado actual; se mantiene vivo con los cambios del almacén. */
-    val uiState: StateFlow<RoutesUiState> = appSettings.changedKeys
-        .map { readState() }
-        .onStart { emit(readState()) }
+    val uiState: StateFlow<RoutesUiState> = appSettings.observe { readState() }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),

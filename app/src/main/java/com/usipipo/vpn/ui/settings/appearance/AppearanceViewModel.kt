@@ -7,8 +7,6 @@ import com.usipipo.vpn.settings.PaletteVariant
 import com.usipipo.vpn.settings.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
 /** Estado de la subpantalla de apariencia. */
@@ -28,9 +26,7 @@ data class AppearanceUiState(
 class AppearanceViewModel(private val appSettings: AppSettings) : ViewModel() {
 
     /** Estado actual de los ajustes de apariencia. */
-    val uiState: StateFlow<AppearanceUiState> = appSettings.changedKeys
-        .map { readState() }
-        .onStart { emit(readState()) }
+    val uiState: StateFlow<AppearanceUiState> = appSettings.observe { readState() }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
