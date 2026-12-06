@@ -24,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -42,6 +41,7 @@ import com.usipipo.vpn.settings.PaletteVariant
 import com.usipipo.vpn.settings.ThemeMode
 import com.usipipo.vpn.settings.tokens
 import com.usipipo.vpn.ui.components.UsipipoCard
+import com.usipipo.vpn.ui.components.UsipipoSwitch
 import com.usipipo.vpn.ui.theme.UsipipoTheme
 
 /**
@@ -197,7 +197,7 @@ private fun TarjetaInterruptor(
             }
             Spacer(Modifier.width(12.dp))
             // El toggle lo gestiona la fila entera (accesibilidad): el Switch es solo visual.
-            Switch(checked = enabled, onCheckedChange = null)
+            UsipipoSwitch(checked = enabled)
         }
     }
 }

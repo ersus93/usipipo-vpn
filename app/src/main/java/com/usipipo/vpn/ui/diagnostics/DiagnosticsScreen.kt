@@ -32,7 +32,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,6 +58,7 @@ import com.usipipo.vpn.diagnostics.DiagnosticEmailBuilder
 import com.usipipo.vpn.diagnostics.DeviceInfo
 import com.usipipo.vpn.diagnostics.ReportSender
 import com.usipipo.vpn.ui.components.AppHeader
+import com.usipipo.vpn.ui.components.UsipipoSwitch
 import com.usipipo.vpn.ui.theme.UsipipoTheme
 import com.usipipo.vpn.update.UpdateStatus
 import com.usipipo.vpn.widget.UsipipoTileService
@@ -317,7 +317,7 @@ private fun VerboseRow(checked: Boolean, onChange: (Boolean) -> Unit) {
             }
             Spacer(Modifier.width(12.dp))
             // El toggle lo gestiona la fila entera (accesibilidad): el Switch es solo visual.
-            Switch(checked = checked, onCheckedChange = null)
+            UsipipoSwitch(checked = checked)
         }
     }
 }

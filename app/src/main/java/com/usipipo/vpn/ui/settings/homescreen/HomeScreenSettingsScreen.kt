@@ -19,7 +19,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.usipipo.vpn.R
 import com.usipipo.vpn.ui.components.UsipipoCard
+import com.usipipo.vpn.ui.components.UsipipoSwitch
 
 /**
  * Pantalla inicial y panel: qué muestra el widget y cómo se añaden sus accesos.
@@ -164,7 +164,7 @@ private fun TarjetaWidget(
                 }
                 Spacer(Modifier.width(12.dp))
                 // El toggle lo gestiona la fila entera (accesibilidad): el Switch es solo visual.
-                Switch(checked = showCountry, onCheckedChange = null)
+                UsipipoSwitch(checked = showCountry)
             }
             Spacer(Modifier.height(8.dp))
             if (pinSupported) {
