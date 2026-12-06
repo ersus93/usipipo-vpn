@@ -1,16 +1,20 @@
 package com.usipipo.vpn.ui.theme
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -183,32 +187,72 @@ private fun colorScheme(tokens: PaletteTokens, darkTheme: Boolean): ColorScheme 
         background = Color(tokens.background),
         surface = Color(tokens.surface),
         surfaceVariant = Color(tokens.surfaceVariant),
+        // Sin estos tokens, AlertDialog, Switch y los menus usan los tonos morados/grises
+        // por defecto de Material, que no son de la paleta.
+        surfaceContainerLowest = Color(tokens.surface),
+        surfaceContainerLow = Color(tokens.surface),
+        surfaceContainer = Color(tokens.surfaceVariant),
+        surfaceContainerHigh = Color(tokens.surfaceVariant),
+        surfaceContainerHighest = Color(tokens.surfaceVariant),
+        secondaryContainer = Color(tokens.primaryContainer),
         outline = Color(tokens.outline),
         secondary = Color(tokens.secondary),
         error = Color(tokens.error),
     )
 }
 
+/**
+ * Esquema de color dinámico (Material You): `null` si el usuario no lo pidió o el sistema
+ * no lo soporta (antes de Android 12 no hay colores de fondo de pantalla que leer).
+ */
+@Composable
+private fun dynamicSchemeOrNull(enabled: Boolean, darkTheme: Boolean): ColorScheme? {
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+    val context = LocalContext.current
+    return if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+}
+
+/**
+ * La barra inferior con color dinámico toma sus tonos del esquema, no de la paleta: si no,
+ * quedaría un fondo azul de marca bajo una píldora del color del fondo de pantalla.
+ */
+private fun dynamicBottomBar(scheme: ColorScheme, brand: BottomBarColors): BottomBarColors =
+    brand.copy(
+        container = scheme.surfaceContainer,
+        active = scheme.onPrimaryContainer,
+        activeLabel = scheme.onPrimaryContainer,
+        inactive = scheme.onSurfaceVariant,
+    )
+
 @Composable
 fun UsipipoTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     palette: PaletteVariant = PaletteVariant.AzulNoche,
     animationsEnabled: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val tokens = palette.tokens(isDark = darkTheme)
+    val dynamicScheme = dynamicSchemeOrNull(dynamicColor, darkTheme)
+    val scheme = dynamicScheme ?: colorScheme(tokens, darkTheme)
+    val bar = bottomBarColors(tokens).let { brand ->
+        if (dynamicScheme != null) dynamicBottomBar(dynamicScheme, brand) else brand
+    }
+    // Los colores de estado del túnel y el degradado de atmósfera se quedan de la paleta
+    // aun con color dinámico: comunican estado (conectado, error) y no deben cambiar con
+    // el fondo de pantalla.
     CompositionLocalProvider(
         LocalStatusColors provides statusColors(tokens),
         LocalAtmosphere provides atmosphereColors(tokens),
         LocalPingColors provides pingColors(tokens),
-        LocalBottomBarColors provides bottomBarColors(tokens),
+        LocalBottomBarColors provides bar,
         LocalIsDarkTheme provides darkTheme,
         // Con las animaciones apagadas se reduce el movimiento en toda la app, aunque
         // el sistema no esté en modo reducido.
         LocalReduceMotion provides if (animationsEnabled) null else true,
     ) {
         MaterialTheme(
-            colorScheme = colorScheme(tokens, darkTheme),
+            colorScheme = scheme,
             typography = UsipipoTypography,
             content = content,
         )

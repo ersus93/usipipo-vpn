@@ -16,6 +16,7 @@ data class AppearanceUiState(
     val themeMode: ThemeMode,
     val animationsEnabled: Boolean,
     val palette: PaletteVariant,
+    val dynamicColor: Boolean,
 )
 
 /**
@@ -51,9 +52,15 @@ class AppearanceViewModel(private val appSettings: AppSettings) : ViewModel() {
         appSettings.palette = palette.key
     }
 
+    /** Activa o desactiva el color dinámico (Material You). */
+    fun setDynamicColor(enabled: Boolean) {
+        appSettings.dynamicColor = enabled
+    }
+
     private fun readState(): AppearanceUiState = AppearanceUiState(
         themeMode = ThemeMode.fromKey(appSettings.themeMode),
         animationsEnabled = appSettings.animationsEnabled,
         palette = PaletteVariant.fromKey(appSettings.palette),
+        dynamicColor = appSettings.dynamicColor,
     )
 }

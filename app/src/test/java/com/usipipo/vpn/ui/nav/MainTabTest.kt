@@ -2,6 +2,7 @@ package com.usipipo.vpn.ui.nav
 
 import com.usipipo.vpn.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -57,6 +58,14 @@ class MainTabTest {
         assertEquals(R.drawable.ic_nav_profiles, MainTab.Profiles.iconRes)
         assertEquals(R.drawable.ic_nav_import, MainTab.Import.iconRes)
         assertEquals(R.drawable.ic_nav_settings, MainTab.Settings.iconRes)
+    }
+
+    @Test
+    fun `cada pestaña tiene su icono relleno distinto del de contorno`() {
+        val rellenos = MainTab.entries.map { it.selectedIconRes }
+        assertEquals(MainTab.entries.size, rellenos.toSet().size)
+        assertEquals(R.drawable.ic_nav_home_filled, MainTab.Home.selectedIconRes)
+        MainTab.entries.forEach { assertNotEquals(it.iconRes, it.selectedIconRes) }
     }
 
     @Test

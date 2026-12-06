@@ -18,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.usipipo.vpn.R
 import com.usipipo.vpn.ui.components.UsipipoCard
+import com.usipipo.vpn.ui.components.UsipipoSwitch
 import com.usipipo.vpn.ui.theme.UsipipoTheme
 
 /**
@@ -176,7 +176,7 @@ private fun FilaBiometrico(activado: Boolean, onChange: (Boolean) -> Unit) {
             modifier = Modifier.weight(1f),
         )
         // El toggle lo gestiona la fila entera (accesibilidad): el Switch es solo visual.
-        Switch(checked = activado, onCheckedChange = null)
+        UsipipoSwitch(checked = activado)
     }
 }
 

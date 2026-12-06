@@ -30,12 +30,20 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** Flujo con la clave de cada preferencia modificada. */
     val changedKeys: Flow<String> = changes.asSharedFlow()
 
-    init {
-        prefs.registerOnSharedPreferenceChangeListener { _, key ->
-            if (key != null) {
-                changes.tryEmit(key)
-            }
+    /**
+     * SharedPreferences guarda sus listeners con referencia DEBIL. Una lambda anonima
+     * pasada directamente a `registerOnSharedPreferenceChangeListener` no la retiene
+     * nadie, el recolector la elimina y [changedKeys] deja de emitir: el tema y la paleta
+     * dejaban de aplicarse en vivo hasta reiniciar la app. Por eso vive en un campo.
+     */
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key != null) {
+            changes.tryEmit(key)
         }
+    }
+
+    init {
+        prefs.registerOnSharedPreferenceChangeListener(prefsListener)
     }
 
     /** Sistema / Claro / Oscuro. Por defecto sigue el sistema. */
@@ -52,6 +60,14 @@ class AppSettings(private val prefs: SharedPreferences) {
     var palette: String
         get() = prefs.getString(KEY_PALETTE, DEFAULT_PALETTE) ?: DEFAULT_PALETTE
         set(value) = prefs.edit().putString(KEY_PALETTE, value).apply()
+
+    /**
+     * Si la app toma los colores del fondo de pantalla (Material You). Solo tiene efecto en
+     * Android 12 o superior; en versiones anteriores se ignora.
+     */
+    var dynamicColor: Boolean
+        get() = prefs.getBoolean(KEY_DYNAMIC_COLOR, DEFAULT_DYNAMIC_COLOR)
+        set(value) = prefs.edit().putBoolean(KEY_DYNAMIC_COLOR, value).apply()
 
     /** Si el acceso a la app se protege con biometría. */
     var biometricEnabled: Boolean
@@ -139,6 +155,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val KEY_THEME_MODE: String = "theme_mode"
         const val KEY_ANIMATIONS_ENABLED: String = "animations_enabled"
         const val KEY_PALETTE: String = "palette"
+        const val KEY_DYNAMIC_COLOR: String = "dynamic_color"
         const val KEY_BIOMETRIC_ENABLED: String = "biometric_enabled"
         const val KEY_EXCLUDED_APPS: String = "excluded_apps"
         const val KEY_NOTIFICATIONS_ENABLED: String = "notifications_enabled"
@@ -163,6 +180,9 @@ class AppSettings(private val prefs: SharedPreferences) {
         private const val DEFAULT_THEME_MODE = "system"
         private const val DEFAULT_ANIMATIONS_ENABLED = true
         private const val DEFAULT_PALETTE = "azul_noche"
+
+        /** La marca manda mientras el usuario no pida el color del sistema. */
+        private const val DEFAULT_DYNAMIC_COLOR = false
         private const val DEFAULT_BIOMETRIC_ENABLED = false
         private const val DEFAULT_EXCLUDED_APPS = ""
         private const val DEFAULT_NOTIFICATIONS_ENABLED = true

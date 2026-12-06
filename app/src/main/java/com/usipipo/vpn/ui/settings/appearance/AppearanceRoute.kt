@@ -19,9 +19,11 @@ fun AppearanceRoute(
         themeMode = state.themeMode,
         animationsEnabled = state.animationsEnabled,
         palette = state.palette,
+        dynamicColor = state.dynamicColor,
         onThemeModeChange = viewModel::setThemeMode,
         onAnimationsChange = viewModel::setAnimationsEnabled,
         onPaletteChange = viewModel::setPalette,
+        onDynamicColorChange = viewModel::setDynamicColor,
         onBack = onBack,
     )
 }

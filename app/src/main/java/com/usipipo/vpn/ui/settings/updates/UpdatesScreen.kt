@@ -24,7 +24,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.usipipo.vpn.R
 import com.usipipo.vpn.ui.components.UsipipoCard
+import com.usipipo.vpn.ui.components.UsipipoSwitch
 
 /**
  * Sección de Actualizaciones: versión actual, comprobación manual, comprobación
@@ -182,7 +182,7 @@ private fun TarjetaAutomatica(autoCheck: Boolean, onAutoCheckChange: (Boolean) -
                 }
                 Spacer(Modifier.width(12.dp))
                 // El toggle lo gestiona la fila entera (accesibilidad): el Switch es solo visual.
-                Switch(checked = autoCheck, onCheckedChange = null)
+                UsipipoSwitch(checked = autoCheck)
             }
         }
     }

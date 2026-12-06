@@ -32,6 +32,9 @@
 
     <!-- Ajustes -->
     <string name="settings_title">Ajustes</string>
+    <string name="settings_group_personalization">Personalización</string>
+    <string name="settings_group_privacy">Privacidad y red</string>
+    <string name="settings_group_app">Aplicación</string>
     <string name="settings_appearance">Apariencia</string>
     <string name="settings_security">Seguridad</string>
     <string name="settings_home_screen">Pantalla inicial y panel</string>
@@ -82,6 +85,8 @@
     <string name="appearance_theme_dark">Oscuro</string>
     <string name="appearance_animations">Animaciones</string>
     <string name="appearance_animations_summary">Desactiva transiciones y efectos de movimiento</string>
+    <string name="appearance_dynamic">Color dinámico</string>
+    <string name="appearance_dynamic_summary">Toma los colores del fondo de pantalla (Android 12 o superior)</string>
     <string name="appearance_palette">Paleta de color</string>
     <string name="appearance_palette_azul_noche">Azul noche</string>
     <string name="appearance_palette_verde_bosque">Verde bosque</string>
