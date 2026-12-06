@@ -91,6 +91,7 @@
     <string name="appearance_palette_azul_noche">Azul noche</string>
     <string name="appearance_palette_verde_bosque">Verde bosque</string>
     <string name="appearance_palette_ambar">Ámbar</string>
+    <string name="appearance_palette_aqua">Aqua</string>
     <string name="appearance_selected">Seleccionado</string>
 
     <!-- Notificaciones -->
