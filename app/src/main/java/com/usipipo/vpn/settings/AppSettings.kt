@@ -2,9 +2,13 @@ package com.usipipo.vpn.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
  * Fachada tipada sobre SharedPreferences para los ajustes globales de la app
@@ -29,6 +33,25 @@ class AppSettings(private val prefs: SharedPreferences) {
 
     /** Flujo con la clave de cada preferencia modificada. */
     val changedKeys: Flow<String> = changes.asSharedFlow()
+
+    /**
+     * Flujo del estado derivado de los ajustes: emite [read] al suscribirse y cada vez que
+     * cambia cualquier preferencia, sin repetir valores iguales.
+     *
+     * A diferencia de [changedKeys] (sin repeticion, asi que un cambio que llega antes de
+     * suscribirse se pierde) este flujo registra su propio listener ANTES de leer el valor
+     * inicial y lo retiene mientras haya colector. Los interruptores se quedaban sin
+     * actualizar en pantalla aunque el ajuste si se guardaba; las pantallas deben usar
+     * este flujo y no escuchar [changedKeys] para pintar su estado.
+     */
+    fun <T> observe(read: () -> T): Flow<T> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            trySend(read())
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        trySend(read())
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate().distinctUntilChanged()
 
     /**
      * SharedPreferences guarda sus listeners con referencia DEBIL. Una lambda anonima

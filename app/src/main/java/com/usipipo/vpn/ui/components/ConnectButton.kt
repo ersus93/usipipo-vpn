@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -84,11 +85,14 @@ fun ConnectButton(
     // Temblor: una sola vez al entrar en Alert (y nunca con movimiento reducido).
     // `rememberSaveable` con clave por estado de error evita repetirlo al rotar a mitad del fallo.
     val offsetX = remember { Animatable(0f) }
+    // El efecto solo se relanza al cambiar `phase`: sin esto leia el `reduceMotion` con el que
+    // arranco y no veia el cambio de ajuste (animaciones apagadas con la app abierta).
+    val reduceMotionActual by rememberUpdatedState(reduceMotion)
     var shook by rememberSaveable(state is TunnelState.NoResponse || state is TunnelState.Failed) {
         mutableStateOf(false)
     }
     LaunchedEffect(phase) {
-        if (phase == AtmospherePhase.Alert && !shook && !reduceMotion) {
+        if (phase == AtmospherePhase.Alert && !shook && !reduceMotionActual) {
             shook = true
             val amplitude = with(density) { 10.dp.toPx() }
             offsetX.animateTo(

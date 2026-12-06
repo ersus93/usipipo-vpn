@@ -15,6 +15,8 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -205,8 +207,22 @@ fun UsipipoRoot(
                         }
                     }
 
-                    MainTab.Settings -> {
-                        val route = settingsRoute
+                    MainTab.Settings -> AnimatedContent(
+                        targetState = settingsRoute,
+                        // Entrar a una subpantalla y volver a la lista no tenia transicion:
+                        // el contenido cambiaba de golpe. Entra desde la derecha, vuelve
+                        // desde la izquierda; con movimiento reducido, sin animacion.
+                        transitionSpec = {
+                            if (reduceMotion) {
+                                EnterTransition.None togetherWith ExitTransition.None
+                            } else {
+                                val sentido = if (initialState == null) 1 else -1
+                                (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 8 * sentido }) togetherWith
+                                    (fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { -it / 8 * sentido })
+                            }
+                        },
+                        label = "settingsRoute",
+                    ) { route ->
                         if (route == null) {
                             SettingsScreen(
                                 viewModel = settingsVm,
