@@ -109,3 +109,49 @@ Criterio de diseño en `Theme.kt`:
 
 **PR abierto (borrador):** https://github.com/usipipo/usipipo-vpn/pull/42 (ersus93:feat/ui-nav-iconos-material -> main). Siguiente paso: leer el resultado de android-ci.yml con `gh pr checks 42 --repo usipipo/usipipo-vpn` y corregir lo que falle con commits pequenos. Si no hay checks, el workflow de un PR desde fork puede necesitar la aprobacion del mantenedor.
 
+
+
+## Agente 3: verificacion en el VPS y estado del PR #42 (2026-12-06)
+
+### Acceso al VPS y a GitHub (comprobado)
+- `ssh mow` entra como `mowgli@165.140.241.96` (hostname `usipipo`). Clave `~/.ssh/id_ed25519`; el alias `pan` es el mismo host con usuario `ersus`.
+- En `mow`, `gh` esta autenticado como **usipipo** (protocolo ssh, scopes `repo`, `workflow`, `read:org`, `gist`, `admin:public_key`). `ssh -T git@github.com` responde "Hi usipipo!". `usipipo` tiene permisos admin/maintain/push sobre `usipipo/usipipo-vpn`; permite squash, merge y rebase.
+- Truco de PowerShell: `$VAR` y las comillas se rompen al pasar el comando a `ssh`. Enviar el script por stdin: `$s = @'...'@; $s -replace "`r","" | ssh -o BatchMode=yes mow "bash -s"`.
+- Repo local del agente: `C:\Users\ersus\tasalo\uspvpn` (remotes `origin` = usipipo, `fork` = ersus93).
+
+### Estado del PR #42
+- Borrador, `MERGEABLE` contra `main`, `mergeStateStatus=BLOCKED` (por ser borrador y por `REVIEW_REQUIRED`). 32 archivos, +601 -139.
+- **La CI no ha corrido**: las ejecuciones de `Android CI - Build APK` estan en `action_required` (duran 0 s). Es el comportamiento normal de GitHub con PRs desde un fork: el mantenedor debe aprobar la ejecucion (boton "Approve and run" o `gh api -X POST repos/usipipo/usipipo-vpn/actions/runs/<RUN_ID>/approve`).
+- Cada `git push` a la rama crea una ejecucion nueva que tambien hay que aprobar (la anterior se cancela por `concurrency`).
+
+### Es seguro aprobar la CI de #42? Si (revisado)
+- `android-ci.yml` usa `pull_request` (no `pull_request_target`): en un PR de fork **no recibe secretos** (`IPINFO_TOKEN` llega vacio, la build lo tolera) y el `GITHUB_TOKEN` es de solo lectura. El workflow ya no publica releases (eso es `release.yml`, por etiquetas).
+- El PR **no toca** `.github/`, archivos Gradle, `gradlew`, `libs.versions`, scripts, manifiesto, firmas ni `.env`.
+- Barrido de lineas anadidas: sin `Runtime`, `ProcessBuilder`, red, `getenv` ni permisos nuevos. Lo unico con `File(...)` es `SwitchStyleTest` (solo lectura de fuentes).
+
+### Riesgo al fusionar: conflicto con #39 (simulado en /tmp, ya borrado)
+| Combinacion | Resultado |
+|---|---|
+| `main` + #42 | OK |
+| #42 con #41 o #40 (cualquier orden) | OK |
+| **#39 con #42 (cualquier orden)** | **CONFLICTO en `ui/settings/SettingsScreen.kt`** |
+| `strings.xml`, `DiagnosticsScreen.kt` | se mezclan solos |
+
+El conflicto es real: #39 refactoriza Ajustes en 9 secciones y #42 las agrupa en 3 tarjetas con encabezado. Al resolverlo hay que conservar las secciones de #39 dentro de los 3 grupos de #42 (`settings_group_*`, `SettingsRow` tonal, `UsipipoSwitch`).
+
+### Estado de la CI en los otros PRs (no son de este trabajo)
+- `main`: verde (run 47310809256).
+- **#41** (`feat/ajustes-actualizaciones`): verde.
+- **#39** (`feat/ajustes-refactor-completo`): **rojo**. `UsipipoRoot.kt` (import ambiguo de `WindowInsets`, composables dentro de `try/catch`), `SettingsScreen.kt:64` y `SettingsSectionCard.kt:17,27` (`ColumnScope` sin resolver).
+- **#40** (`feat/ajustes-pantalla-inicial-panel`): **rojo**. `SettingsViewModel.kt:28:108` "Syntax error: Expecting a when-condition".
+- No fusionar #39 ni #40 mientras sigan rojos: romperian `main`. No se tocaron sus ramas.
+
+### Orden de fusion recomendado
+1. Aprobar la CI de #42. Si sale verde, sacarlo de borrador.
+2. Fusionar #41 y #42 (no chocan entre si).
+3. #39: rebase sobre `main` resolviendo `SettingsScreen.kt` como se indica arriba y arreglando sus errores; despues #40.
+
+### Siguiente para el proximo agente
+1. `gh pr checks 42 --repo usipipo/usipipo-vpn`. Si siguen en `action_required`, aprobar el run mas reciente (ver arriba) y esperar.
+2. Si falla: leer `gh run view <id> --repo usipipo/usipipo-vpn --log-failed`, corregir con commits pequenos en espanol. Sospechosos: `dynamicLightColorScheme` / lint `NewApi` en `Theme.kt`, `SystemBarStyle.auto` en `MainActivity.kt`, `Switch(thumbContent)`.
+3. Pendiente fuera de este PR: escala de formas (PR aparte, con capturas) y revisar `StorageScreen` en un dispositivo.
