@@ -93,3 +93,13 @@ Criterio de diseño en `Theme.kt`:
 1. Fase 4 (iconos de Ajustes + tarjetas agrupadas) y Fase 5 (check en el pulgar de `Switch` + escala de formas). Ver tabla de arriba; no están empezadas.
 2. Con todo hecho: confirmar con Ersus, `git push fork feat/ui-nav-iconos-material`, abrir PR **draft** a `usipipo/usipipo-vpn` con `gh pr create --draft --repo usipipo/usipipo-vpn --base main --head ersus93:feat/ui-nav-iconos-material`.
 3. Revisar la CI del PR y corregir con commits pequeños en español.
+
+### Fases 4 y 5 (agente 2, hechas, sin CI)
+
+**Fase 4: Ajustes en tarjetas.** Los 11 iconos de Ajustes **ya eran** de contorno a 24 dp con trazo 1.75 (y `IconSetStyleTest` lo exige a todo el set), así que no se redibujaron. Cambios: `SettingsRow` pone el icono en un contenedor tonal de 40 dp (`primaryContainer`, icono `onPrimaryContainer`) y el chevron en `onSurfaceVariant`; `SettingsScreen` agrupa las secciones en 3 tarjetas con encabezado en color primario y divisores: Personalización (Apariencia, Pantalla inicial, Burbuja), Privacidad y red (Seguridad, Bloqueo de anuncios, Rutas), Aplicación (Notificaciones, Actualizaciones, Copia, Almacenamiento, Más). Textos nuevos `settings_group_*`. `SettingsRow` también lo usa `StorageScreen`, que hereda el contenedor tonal: revisarlo en un dispositivo.
+
+**Fase 5: interruptores.** Nuevo `ui/components/UsipipoSwitch.kt` (solo visual, con check en el pulgar si está activo vía `thumbContent`); sustituye los 7 `Switch(onCheckedChange = null)` de Ajustes y Diagnóstico. `SwitchStyleTest` (JVM, lee el código fuente) falla si aparece otro `Switch(` suelto. `BackupScreen` conserva un import de `Switch` sin uso que ya existía; no se tocó.
+
+**Fuera de alcance a propósito: escala de formas.** Había 5 radios mezclados (20, 14, 12, 10, 6 dp). Unificarlos con `MaterialTheme(shapes = ...)` cambia el aspecto de todos los componentes de Material que usan `shapes.*`, y sin ver la app en un dispositivo no es un cambio seguro. Queda para un PR aparte, con capturas.
+
+**Sin verificar:** `Switch(thumbContent = ...)` y `SwitchDefaults.IconSize` se escribieron de la documentación. Ningún composable se probó en dispositivo.
