@@ -46,8 +46,8 @@ AzulNoche claro 5.14 · oscuro 6.50 · Verde claro **4.25** · oscuro 6.19 · Á
 | Fase | Contenido | Commit sugerido | Estado |
 |------|-----------|-----------------|--------|
 | 0 | Auditoría + este documento | `docs: plan y handoff del rediseño de barra e iconos` | hecho |
-| 1 | Iconos de navegación nuevos: 4 pestañas x (contorno, relleno), curvas reales, 24 dp | `feat(ui): iconos de navegación en contorno y relleno` | pendiente |
-| 2 | Barra inferior: píldora `primaryContainer`, etiqueta visible, icono contorno/relleno según selección, colores de `onPrimaryContainer` | `feat(ui): barra inferior con píldora y etiquetas` | pendiente |
+| 1 | Iconos de navegación nuevos: 4 pestañas x (contorno, relleno), curvas reales, 24 dp | `feat(ui): iconos de navegación en contorno y relleno` | hecho (commit 9331a46). Ajustado a las reglas de `IconSetStyleTest`: trazo 1.75, `fillColor` en todo `<path>`, puntos de Perfiles como círculos rellenos. El test pasó de esperar 3 a 2 trazos en `ic_nav_profiles` |
+| 2 | Barra inferior: píldora `primaryContainer`, etiqueta visible, icono contorno/relleno según selección, colores de `onPrimaryContainer` | `feat(ui): barra inferior con píldora y etiquetas` | hecho, **sin CI aún**. Se quitó el `CompositionLocalProvider` manual (era del ajuste de colores del mockup, no un arreglo de tinte). `bottomBarActive`/`activeLabel` quedan sin uso en la barra (deuda; los usa `PaletteVariantTest`) |
 | 3 | Sistema: `SystemBarStyle` según el tema de la app, `values-night/themes.xml`, tokens `surfaceContainer*`/`secondaryContainer` en `colorScheme()` | `fix(ui): acopla barras del sistema y tokens de superficie al tema` | pendiente |
 | 4 | Iconos de Ajustes (11 del hub) con el mismo trazo; `SettingsRow` en tarjetas agrupadas con encabezados | `feat(ui): ajustes en tarjetas con iconos de contorno` | pendiente |
 | 5 | `Switch` con check en el pulgar (componente compartido) y escala de formas | `feat(ui): interruptores con icono y escala de formas` | pendiente |

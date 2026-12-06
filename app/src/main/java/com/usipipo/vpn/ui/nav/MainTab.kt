@@ -43,6 +43,15 @@ internal val MainTab.iconRes: Int
         MainTab.Settings -> R.drawable.ic_nav_settings
     }
 
+/** Variante rellena del icono, que la barra muestra en la pestaña activa. */
+internal val MainTab.selectedIconRes: Int
+    @DrawableRes get() = when (this) {
+        MainTab.Home -> R.drawable.ic_nav_home_filled
+        MainTab.Profiles -> R.drawable.ic_nav_profiles_filled
+        MainTab.Import -> R.drawable.ic_nav_import_filled
+        MainTab.Settings -> R.drawable.ic_nav_settings_filled
+    }
+
 /** Etiqueta de accesibilidad y título de pantalla de cada pestaña. */
 internal val MainTab.labelRes: Int
     @StringRes get() = when (this) {

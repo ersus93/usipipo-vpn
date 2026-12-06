@@ -1,85 +1,69 @@
 package com.usipipo.vpn.ui.components
 
 import android.content.res.Configuration
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.usipipo.vpn.ui.nav.MainTab
 import com.usipipo.vpn.ui.nav.iconRes
 import com.usipipo.vpn.ui.nav.labelRes
-import com.usipipo.vpn.ui.theme.BottomBarColors
+import com.usipipo.vpn.ui.nav.selectedIconRes
 import com.usipipo.vpn.ui.theme.LocalBottomBarColors
 import com.usipipo.vpn.ui.theme.UsipipoTheme
 
-/** Barra inferior con las cuatro pestañas principales. */
+/**
+ * Barra inferior con las cuatro pestañas principales: píldora tonal tras la activa, etiqueta
+ * siempre visible, icono de contorno en las inactivas y relleno en la activa.
+ *
+ * El icono y la etiqueta activos usan `onPrimaryContainer` sobre `primaryContainer`: es el
+ * par con contraste suficiente en las seis paletas (el token `bottomBarActive` en Ámbar
+ * claro sobre la píldora daba 2,59:1). El fondo y el color inactivo siguen siendo de la paleta.
+ */
 @Composable
 fun UsipipoBottomBar(
     tab: MainTab,
     onTabClick: (MainTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LocalBottomBarColors.current
+    val bar = LocalBottomBarColors.current
+    val scheme = MaterialTheme.colorScheme
     NavigationBar(
         modifier = modifier,
-        containerColor = colors.container,
+        containerColor = bar.container,
     ) {
         for (entry in MainTab.entries) {
-            BottomBarItem(
-                tab = entry,
-                current = tab,
-                colors = colors,
+            val selected = entry == tab
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onTabClick(entry) },
                 icon = {
                     Icon(
-                        painterResource(entry.iconRes),
-                        contentDescription = stringResource(entry.labelRes),
+                        painter = painterResource(if (selected) entry.selectedIconRes else entry.iconRes),
+                        // La etiqueta ya está a la vista: TalkBack no debe leerla dos veces.
+                        contentDescription = null,
                     )
                 },
-                onClick = { onTabClick(entry) },
+                label = { Text(stringResource(entry.labelRes)) },
+                alwaysShowLabel = true,
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = scheme.onPrimaryContainer,
+                    selectedTextColor = scheme.onPrimaryContainer,
+                    indicatorColor = scheme.primaryContainer,
+                    unselectedIconColor = bar.inactive,
+                    unselectedTextColor = bar.inactive,
+                ),
             )
         }
     }
-}
-
-/**
- * Un elemento de la barra. El tinte del icono y el color de la etiqueta se fijan a mano
- * ademas de pasarlos a Material, para que el estado activo no dependa de como los envuelva.
- */
-@Composable
-private fun RowScope.BottomBarItem(
-    tab: MainTab,
-    current: MainTab,
-    colors: BottomBarColors,
-    icon: @Composable () -> Unit,
-    onClick: () -> Unit,
-) {
-    val selected = tab == current
-    val iconColor = if (selected) colors.active else colors.inactive
-    NavigationBarItem(
-        icon = {
-            CompositionLocalProvider(LocalContentColor provides iconColor) { icon() }
-        },
-        selected = selected,
-        onClick = onClick,
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = colors.active,
-            selectedTextColor = colors.activeLabel,
-            // La pila de fondo de Material 3 no aparece en el mockup.
-            indicatorColor = Color.Transparent,
-            unselectedIconColor = colors.inactive,
-            unselectedTextColor = colors.inactive,
-        ),
-    )
 }
 
 @Preview(name = "Barra inferior")
