@@ -155,3 +155,9 @@ El conflicto es real: #39 refactoriza Ajustes en 9 secciones y #42 las agrupa en
 1. `gh pr checks 42 --repo usipipo/usipipo-vpn`. Si siguen en `action_required`, aprobar el run mas reciente (ver arriba) y esperar.
 2. Si falla: leer `gh run view <id> --repo usipipo/usipipo-vpn --log-failed`, corregir con commits pequenos en espanol. Sospechosos: `dynamicLightColorScheme` / lint `NewApi` en `Theme.kt`, `SystemBarStyle.auto` en `MainActivity.kt`, `Switch(thumbContent)`.
 3. Pendiente fuera de este PR: escala de formas (PR aparte, con capturas) y revisar `StorageScreen` en un dispositivo.
+
+### Resultado de la CI de #42 (agente 3)
+- Run `47595690088` (commit `4ee18d1`), aprobado por `usipipo` desde `mow`: **success**. Pasaron tests unitarios, APK debug y APK release sin firmar (R8). Las dudas de `dynamicLightColorScheme`, `SystemBarStyle.auto` y `Switch(thumbContent)` quedan resueltas por la compilacion.
+- Pendiente: sacar #42 de borrador, que el mantenedor lo revise, y resolver el conflicto con #39 en `SettingsScreen.kt`. Sigue sin probarse visualmente en un dispositivo.
+- Nota: `gh pr checks 42` dio un error de GraphQL desde `mow`; usar `gh run list --branch feat/ui-nav-iconos-material` en su lugar.
+- Este bloque se commiteo en local sin push para no disparar otra ejecucion que haya que aprobar. Subirlo junto con el siguiente cambio.
