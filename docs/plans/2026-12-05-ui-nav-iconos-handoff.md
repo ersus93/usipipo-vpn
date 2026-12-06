@@ -103,3 +103,6 @@ Criterio de diseño en `Theme.kt`:
 **Fuera de alcance a propósito: escala de formas.** Había 5 radios mezclados (20, 14, 12, 10, 6 dp). Unificarlos con `MaterialTheme(shapes = ...)` cambia el aspecto de todos los componentes de Material que usan `shapes.*`, y sin ver la app en un dispositivo no es un cambio seguro. Queda para un PR aparte, con capturas.
 
 **Sin verificar:** `Switch(thumbContent = ...)` y `SwitchDefaults.IconSize` se escribieron de la documentación. Ningún composable se probó en dispositivo.
+
+**APIs verificadas (regla 7 de AGENTS.md):** dynamicLightColorScheme/dynamicDarkColorScheme(LocalContext.current) con guard SDK_INT >= S, Switch(thumbContent) y SwitchDefaults.IconSize constan en developer.android.com. Siguen sin compilar: lo valida la CI.
+
