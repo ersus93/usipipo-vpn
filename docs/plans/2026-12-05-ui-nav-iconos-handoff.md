@@ -161,3 +161,18 @@ El conflicto es real: #39 refactoriza Ajustes en 9 secciones y #42 las agrupa en
 - Pendiente: sacar #42 de borrador, que el mantenedor lo revise, y resolver el conflicto con #39 en `SettingsScreen.kt`. Sigue sin probarse visualmente en un dispositivo.
 - Nota: `gh pr checks 42` dio un error de GraphQL desde `mow`; usar `gh run list --branch feat/ui-nav-iconos-material` en su lugar.
 - Este bloque se commiteo en local sin push para no disparar otra ejecucion que haya que aprobar. Subirlo junto con el siguiente cambio.
+
+## Agente 3, ronda 2: captura de Ersus con los mismos errores (2026-12-06)
+
+### Que mostraba la captura y que NO era
+- La captura de Ajustes es de una build **sin los cambios de #42**: lista plana sin las 3 tarjetas con encabezado, iconos sin contenedor tonal, barra inferior sin pildora, y el orden de secciones no es el de `GROUPS`. Probablemente un APK de `main` o de otra rama. **Para probar #42 hay que instalar el artefacto `usipipo-vpn-debug-apk` de una CI de esta rama**, no una build anterior.
+- Ojo: las APK debug de CI se firman con una clave de depuracion que genera cada runner, asi que una APK de CI no actualiza a otra build instalada con distinta firma: habra que desinstalar la anterior (hacer antes una copia desde Ajustes > Copia de seguridad).
+
+### Dos bugs reales encontrados (existian tambien en la rama del PR, sin test que los cubriera)
+1. **El tema no se aplicaba en vivo, solo al reiniciar.** Causa: `AppSettings` registraba el listener de SharedPreferences como lambda anonima. Android guarda esos listeners con referencia **debil**; el GC la elimina y `changedKeys` deja de emitir. `FakeSharedPreferences` retiene el listener con referencia fuerte, por eso ningun test fallaba. Arreglo: el listener vive en el campo `prefsListener` (commit `fe1b5f1`). Test: `PrefsListenerRetentionTest` (lee el codigo fuente, falla si hay un listener anonimo o si `AppSettings` no lo guarda en un campo).
+2. **El reloj y los iconos de la barra de estado se dibujaban sobre el logo en Ajustes.** Causa: `SettingsScreen` pintaba `AppHeader()` sin reservar la barra de estado; el resto de pantallas lo hacen con `contentWindowInsets = WindowInsets.statusBars`. Arreglo: `.statusBarsPadding()` en la `Column` raiz (commit `1a55c04`). Test: `StatusBarInsetsTest` (toda pantalla con `AppHeader()` debe usar `WindowInsets.statusBars` o `statusBarsPadding()`).
+
+### Sin verificar
+- Ninguno de los dos arreglos se vio en un dispositivo: los tests protegen el codigo, no el aspecto. Hay que instalar la APK de la CI nueva y comprobar: (a) cambiar tema/paleta/color dinamico con la app abierta y que se aplique al instante; (b) que el logo ya no choque con el reloj en Ajustes.
+- `StorageScreen` y las subpantallas de Ajustes que no usan `AppHeader()` no estan cubiertas por `StatusBarInsetsTest`; revisarlas en el dispositivo.
+- Si el tema sigue sin aplicarse en vivo tras este arreglo, mirar `UsipipoRoot.kt` y las pantallas que cachean colores con `remember` sin clave de tema.
