@@ -106,3 +106,6 @@ Criterio de diseño en `Theme.kt`:
 
 **APIs verificadas (regla 7 de AGENTS.md):** dynamicLightColorScheme/dynamicDarkColorScheme(LocalContext.current) con guard SDK_INT >= S, Switch(thumbContent) y SwitchDefaults.IconSize constan en developer.android.com. Siguen sin compilar: lo valida la CI.
 
+
+**PR abierto (borrador):** https://github.com/usipipo/usipipo-vpn/pull/42 (ersus93:feat/ui-nav-iconos-material -> main). Siguiente paso: leer el resultado de android-ci.yml con `gh pr checks 42 --repo usipipo/usipipo-vpn` y corregir lo que falle con commits pequenos. Si no hay checks, el workflow de un PR desde fork puede necesitar la aprobacion del mantenedor.
+
