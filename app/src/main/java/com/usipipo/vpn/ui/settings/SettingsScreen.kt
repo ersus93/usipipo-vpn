@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
@@ -36,6 +37,9 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            // Sin esto el reloj y los iconos de la barra de estado se dibujan sobre el
+            // logo: el resto de pantallas lo resuelven con contentWindowInsets del Scaffold.
+            .statusBarsPadding()
             .padding(horizontal = 20.dp, vertical = 8.dp),
     ) {
         AppHeader()
