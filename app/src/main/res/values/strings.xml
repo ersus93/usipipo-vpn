@@ -32,6 +32,9 @@
 
     <!-- Ajustes -->
     <string name="settings_title">Ajustes</string>
+    <string name="settings_group_personalization">Personalización</string>
+    <string name="settings_group_privacy">Privacidad y red</string>
+    <string name="settings_group_app">Aplicación</string>
     <string name="settings_appearance">Apariencia</string>
     <string name="settings_security">Seguridad</string>
     <string name="settings_home_screen">Pantalla inicial y panel</string>
