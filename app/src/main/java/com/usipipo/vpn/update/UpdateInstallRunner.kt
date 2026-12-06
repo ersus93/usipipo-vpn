@@ -48,6 +48,7 @@ class UpdateInstallRunner(
                 phase.value = UpdatePhase.Downloading(0)
                 log("descargando ${info.version}", null)
                 withContext(ioContext) {
+                    dest.parentFile?.mkdirs()
                     dest.parentFile?.listFiles()?.forEach { if (it.isFile) it.delete() }
                     download(apk.url, dest, apk.sizeBytes) { percent ->
                         phase.value = UpdatePhase.Downloading(percent)
