@@ -25,9 +25,14 @@ import com.usipipo.vpn.settings.AppSettings
 import com.usipipo.vpn.tunnel.TunnelForegroundService
 import com.usipipo.vpn.tunnel.TunnelManager
 import com.usipipo.vpn.tunnel.WireGuardTunnelManager
+import com.usipipo.vpn.update.ApkInstaller
+import com.usipipo.vpn.update.ApkVerifier
 import com.usipipo.vpn.update.GitHubReleaseSource
 import com.usipipo.vpn.update.PrefsUpdateStateStore
 import com.usipipo.vpn.update.UpdateChecker
+import com.usipipo.vpn.update.UpdateDownloader
+import com.usipipo.vpn.update.UpdateFlow
+import com.usipipo.vpn.update.UpdateInstallRunner
 import com.usipipo.vpn.update.UpdateStateStore
 import com.usipipo.vpn.update.UpdateStatus
 import com.usipipo.vpn.update.Version
@@ -162,6 +167,26 @@ class AppContainer(context: Context) {
 
     val updateChecker: UpdateChecker by lazy {
         UpdateChecker(source = GitHubReleaseSource(), store = updateStateStore)
+    }
+
+    /**
+     * Actualiza la app desde dentro: descarga el APK del release, lo verifica y lo instala.
+     * Publica sus etapas en [UpdateFlow.phase], que consume el diálogo de actualización.
+     */
+    val updateRunner: UpdateInstallRunner by lazy {
+        val downloader = UpdateDownloader()
+        UpdateInstallRunner(
+            scope = applicationScope,
+            phase = UpdateFlow.phase,
+            canInstall = { appContext.packageManager.canRequestPackageInstalls() },
+            destination = { File(appContext.cacheDir, "updates/uSipipo-VPN-v${it.version}.apk") },
+            download = { url, dest, expected, onProgress -> downloader.download(url, dest, expected, onProgress) },
+            verify = { file, sha256 -> ApkVerifier.verify(appContext, file, sha256) },
+            install = { ApkInstaller.install(appContext, it) },
+            log = { message, error ->
+                if (error == null) AppLog.i(TAG_ACTUALIZAR, message) else AppLog.w(TAG_ACTUALIZAR, message, error)
+            },
+        )
     }
 
     /**
