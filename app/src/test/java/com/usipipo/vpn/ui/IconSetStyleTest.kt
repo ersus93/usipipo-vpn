@@ -342,7 +342,8 @@ class IconSetStyleTest {
         /** Los cuatro que mezclan silueta rellena y detalle a trazo, y cuantos de cada uno. */
         val TRAZOS_POR_ICONO = mapOf(
             "ic_settings_notifications.xml" to 1,
-            "ic_nav_profiles.xml" to 3,
+            // Dos tarjetas a trazo; los puntos de estado son circulos rellenos.
+            "ic_nav_profiles.xml" to 2,
             "ic_shield_check.xml" to 1,
             "ic_star.xml" to 1,
         )
