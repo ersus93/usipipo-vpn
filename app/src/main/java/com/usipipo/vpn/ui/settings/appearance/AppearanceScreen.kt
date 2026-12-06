@@ -1,6 +1,7 @@
 package com.usipipo.vpn.ui.settings.appearance
 
 import android.content.res.Configuration
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,9 +55,11 @@ fun AppearanceScreen(
     themeMode: ThemeMode,
     animationsEnabled: Boolean,
     palette: PaletteVariant,
+    dynamicColor: Boolean,
     onThemeModeChange: (ThemeMode) -> Unit,
     onAnimationsChange: (Boolean) -> Unit,
     onPaletteChange: (PaletteVariant) -> Unit,
+    onDynamicColorChange: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     Scaffold(
@@ -73,7 +76,21 @@ fun AppearanceScreen(
         ) {
             Cabecera(onBack)
             TarjetaTema(themeMode, onThemeModeChange)
-            TarjetaAnimaciones(animationsEnabled, onAnimationsChange)
+            TarjetaInterruptor(
+                title = stringResource(R.string.appearance_animations),
+                summary = stringResource(R.string.appearance_animations_summary),
+                enabled = animationsEnabled,
+                onChange = onAnimationsChange,
+            )
+            // Material You solo existe desde Android 12 (API 31): antes no hay colores que leer.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                TarjetaInterruptor(
+                    title = stringResource(R.string.appearance_dynamic),
+                    summary = stringResource(R.string.appearance_dynamic_summary),
+                    enabled = dynamicColor,
+                    onChange = onDynamicColorChange,
+                )
+            }
             TarjetaPaleta(palette, onPaletteChange)
         }
     }
@@ -152,7 +169,12 @@ private fun OpcionTema(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun TarjetaAnimaciones(enabled: Boolean, onChange: (Boolean) -> Unit) {
+private fun TarjetaInterruptor(
+    title: String,
+    summary: String,
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
     UsipipoCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -163,12 +185,12 @@ private fun TarjetaAnimaciones(enabled: Boolean, onChange: (Boolean) -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.appearance_animations),
+                    text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = stringResource(R.string.appearance_animations_summary),
+                    text = summary,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -251,9 +273,11 @@ private fun AppearanceScreenPreview() {
             themeMode = ThemeMode.System,
             animationsEnabled = true,
             palette = PaletteVariant.AzulNoche,
+            dynamicColor = false,
             onThemeModeChange = {},
             onAnimationsChange = {},
             onPaletteChange = {},
+            onDynamicColorChange = {},
             onBack = {},
         )
     }

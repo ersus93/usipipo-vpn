@@ -82,6 +82,8 @@
     <string name="appearance_theme_dark">Oscuro</string>
     <string name="appearance_animations">Animaciones</string>
     <string name="appearance_animations_summary">Desactiva transiciones y efectos de movimiento</string>
+    <string name="appearance_dynamic">Color dinámico</string>
+    <string name="appearance_dynamic_summary">Toma los colores del fondo de pantalla (Android 12 o superior)</string>
     <string name="appearance_palette">Paleta de color</string>
     <string name="appearance_palette_azul_noche">Azul noche</string>
     <string name="appearance_palette_verde_bosque">Verde bosque</string>

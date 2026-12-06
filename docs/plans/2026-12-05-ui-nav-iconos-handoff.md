@@ -70,3 +70,26 @@ Los iconos se generan con un script de Python que escribe a la vez el `VectorDra
 ## Memoria
 
 - Buscar con `claude-mem:mem-search`: "uspvpn barra inferior iconos", "feat/ui-nav-iconos-material".
+
+## Actualización (agente 2): color dinámico y flujo de PR
+
+### Decisiones de Ersus
+- **Material You: sí.** Implementado como interruptor en Ajustes > Apariencia (apagado por defecto, solo visible en Android 12+). La marca manda hasta que el usuario lo active.
+- **Sin push al fork para pasar la CI.** El PR se abre directamente contra `usipipo/usipipo-vpn` (remote `origin`; el fork `ersus93/usipipo-vpn` es el remote `fork`). Para llegar al PR hay que subir la rama al fork **solo cuando Ersus lo confirme**, y abrir el PR como **borrador (draft)**: así el mantenedor ve la CI sin que parezca listo para fusionar. Antes de abrirlo, todas las fases deben estar hechas.
+
+### Fase 6 (hecha, sin CI): color dinámico
+Archivos: `AppSettings.kt` (`dynamicColor`, clave `dynamic_color`, por defecto `false`), `AppearanceState.kt`, `AppearanceViewModel.kt`, `AppearanceRoute.kt`, `AppearanceScreen.kt` (`TarjetaInterruptor` compartida, la tarjeta solo aparece con `SDK_INT >= S`), `Theme.kt` (`UsipipoTheme(dynamicColor = ...)`), `MainActivity.kt`, `strings.xml` (`appearance_dynamic`, `appearance_dynamic_summary`), `AppearanceViewModelTest.kt` (2 tests nuevos).
+
+Criterio de diseño en `Theme.kt`:
+- Con color dinámico se reemplaza el `ColorScheme` completo por `dynamicLightColorScheme/dynamicDarkColorScheme` y la barra inferior toma `surfaceContainer`, `onPrimaryContainer` y `onSurfaceVariant` del esquema (si no, quedaría fondo azul de marca bajo una píldora del color del fondo de pantalla).
+- **Se quedan de la paleta**: colores de estado del túnel (`LocalStatusColors`), badge de ping y degradado de atmósfera de Inicio. Comunican estado (conectado/error) y no deben depender del fondo de pantalla. Si Ersus prefiere teñir también la atmósfera, es un cambio aparte.
+
+### No verificado (fase 6)
+- Nada compilado. `dynamicLightColorScheme(context)` / `dynamicDarkColorScheme(context)` están escritos de la documentación de `material3`; lint debe aceptar el guard `SDK_INT < S` con retorno temprano. Si la CI se queja de `NewApi`, anotar `dynamicSchemeOrNull` con `@RequiresApi` o mover el guard.
+- No hay test de `Theme.kt` (es Compose); la cobertura es el ViewModel. No se probó visualmente en un dispositivo con fondo de pantalla.
+- Pendiente de revisar: algún test que enumere todas las claves de `AppSettings` podría necesitar `dynamic_color`.
+
+### Siguiente para el próximo agente
+1. Fase 4 (iconos de Ajustes + tarjetas agrupadas) y Fase 5 (check en el pulgar de `Switch` + escala de formas). Ver tabla de arriba; no están empezadas.
+2. Con todo hecho: confirmar con Ersus, `git push fork feat/ui-nav-iconos-material`, abrir PR **draft** a `usipipo/usipipo-vpn` con `gh pr create --draft --repo usipipo/usipipo-vpn --base main --head ersus93:feat/ui-nav-iconos-material`.
+3. Revisar la CI del PR y corregir con commits pequeños en español.

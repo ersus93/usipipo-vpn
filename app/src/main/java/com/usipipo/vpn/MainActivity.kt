@@ -40,6 +40,7 @@ class MainActivity : FragmentActivity() {
                 darkTheme = dark,
                 palette = appearance.palette,
                 animationsEnabled = appearance.animationsEnabled,
+                dynamicColor = appearance.dynamicColor,
             ) {
                 UsipipoRoot(container, initialTab, initialShowDetails)
             }

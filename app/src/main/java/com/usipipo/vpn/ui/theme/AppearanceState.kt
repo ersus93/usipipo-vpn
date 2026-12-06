@@ -11,12 +11,13 @@ import com.usipipo.vpn.settings.AppSettings
 import com.usipipo.vpn.settings.PaletteVariant
 import com.usipipo.vpn.settings.ThemeMode
 
-/** Aspecto visual elegido por el usuario: tema, animaciones y paleta. */
+/** Aspecto visual elegido por el usuario: tema, animaciones, paleta y color dinámico. */
 @Immutable
 data class AppearanceState(
     val themeMode: ThemeMode,
     val animationsEnabled: Boolean,
     val palette: PaletteVariant,
+    val dynamicColor: Boolean,
 )
 
 /**
@@ -29,6 +30,7 @@ fun rememberAppearanceState(appSettings: AppSettings): AppearanceState {
     var themeMode by remember { mutableStateOf(ThemeMode.fromKey(appSettings.themeMode)) }
     var animationsEnabled by remember { mutableStateOf(appSettings.animationsEnabled) }
     var palette by remember { mutableStateOf(PaletteVariant.fromKey(appSettings.palette)) }
+    var dynamicColor by remember { mutableStateOf(appSettings.dynamicColor) }
 
     LaunchedEffect(appSettings) {
         appSettings.changedKeys.collect { key ->
@@ -36,6 +38,7 @@ fun rememberAppearanceState(appSettings: AppSettings): AppearanceState {
                 AppSettings.KEY_THEME_MODE -> themeMode = ThemeMode.fromKey(appSettings.themeMode)
                 AppSettings.KEY_ANIMATIONS_ENABLED -> animationsEnabled = appSettings.animationsEnabled
                 AppSettings.KEY_PALETTE -> palette = PaletteVariant.fromKey(appSettings.palette)
+                AppSettings.KEY_DYNAMIC_COLOR -> dynamicColor = appSettings.dynamicColor
             }
         }
     }
@@ -44,5 +47,6 @@ fun rememberAppearanceState(appSettings: AppSettings): AppearanceState {
         themeMode = themeMode,
         animationsEnabled = animationsEnabled,
         palette = palette,
+        dynamicColor = dynamicColor,
     )
 }
